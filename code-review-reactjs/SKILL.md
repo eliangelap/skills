@@ -61,7 +61,7 @@ Aplicar no diff todas as rules do projeto, mesmo que o pipeline esteja desligado
 | `core-architecture.rule.ts` | Módulo novo em `@core/modules/<mod>/` fora do padrão: comentar. | Pastas permitidas: `application`, `domain`, `infra`, `__mock__`, `__mocks__`; subpastas `__test__`; gateway só em `domain/` ou `infra/` fora de `__test__/` |
 | `use-case-architecture.rule.ts` | Arquivo `<acao>.use.case.ts` em kebab-case, dentro de `application/`, sem `copy` no nome, com classe exportada cujo nome comece pelo PascalCase derivado do arquivo e termine em `UseCase`: `get-status.use.case.ts` → `GetStatusUseCase`. | Qualquer desvio: comentar |
 | `use-case-import.rule.ts` | `import ... from '*.use.case'` fora de `src/@core/modules/<mod>/infra/*.registry.(ts|js)`: comentar. | Hook/componente deve consumir via registry |
-| `domain-files.rule.ts` | `domain-entities.ts`: só `type/interface/enum`. `domain-entity.ts`: só `class/type/interface`. `domain-gateway.ts`: exatamente uma `interface I*Gateway`. | Qualquer const/função: comentar |
+| `domain-files.rule.ts` | `*.entities.ts`: DTOs (incluindo classes decoradas), `type/interface/enum`, inclusive contratos `I*Gateway`. `*.entity.ts`: exclusivamente uma entidade mapeada no ORM. Adaptadores concretos de gateway mantêm seus sufixos próprios. | Qualquer const/função: comentar |
 | `react-usage.rule.ts` | Em `.tsx` de `src/`: lógica aritmética em variável de corpo de componente ou `useEffect` com corpo que não seja uma única chamada de função. | Exigir mover para use case/helper |
 | `run-react-usage.js` | Runner standalone para `react-usage.rule.ts`. | Aplicar no diff também |
 
@@ -86,7 +86,7 @@ Quando o diff incluir migrations, verificar que cada migration está em arquivo 
 application/<acao>.use.case.ts
 domain/<name>.entity.ts
 domain/<name>.entities.ts
-domain/<name>.gateway.ts
+domain/<name>-gateway.entities.ts
 infra/<name>.http.gateway.ts
 infra/<name>.container.registry.ts
 __mock__/
@@ -119,6 +119,8 @@ import { CreateCropUseCase } from '@core/modules/crop/application/create.use.cas
 ```
 
 ## Naming
+
+- Verificar obrigatoriamente os sufixos dos arquivos novos ou alterados: DTOs (inclusive classes decoradas), enums e contratos de interfaces (inclusive interfaces de gateway) devem estar em `*.entities.ts`; entidades mapeadas no ORM devem estar exclusivamente em `*.entity.ts`, uma por arquivo. Comentar desvios, inclusive o uso de `*.dto.ts`, `*.enum.ts`, `*.interface.ts`, `*.contract.ts` ou `*.gateway.ts` para essas declarações. Adaptadores concretos de gateway mantêm seus sufixos existentes, como `*.db.gateway.ts` e `*.http.gateway.ts`. Não exigir renomeações em massa de arquivos fora do escopo do diff; reportar convenções legadas como dívida preexistente.
 
 - Exigir que todo alias `type` novo ou alterado comece com `T`, toda `interface` nova ou alterada comece com `I` e todo `enum` novo ou alterado comece com `E`, sempre seguidos de PascalCase. Exemplos válidos: `type TFilters`, `interface IFiltersProps` e `enum EFilterStatus`. Comentar cada declaração do diff que não cumprir a convenção, inclusive contratos, DTOs, props e tipos auxiliares.
 - Use cases em arquivo kebab-case e classe derivada exatamente do arquivo: remova `.use.case.ts`, converta os segmentos para PascalCase e acrescente `UseCase` (`get-status.use.case.ts` → `GetStatusUseCase`).
