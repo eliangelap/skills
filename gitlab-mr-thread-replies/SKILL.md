@@ -9,7 +9,13 @@ Trate o MR como um ciclo de análise, proposta aprovada, correção e retorno à
 
 ## Execução do `glab`
 
-Execute toda chamada ao `glab` fora do sandbox, com `sandbox_permissions: "require_escalated"`, para reutilizar a credencial local da pessoa usuária. A justificativa da elevação deve ser curta e específica. Não leia, imprima, copie ou substitua credenciais manualmente e não use `curl` ou outro cliente HTTP como alternativa.
+**Regra obrigatória de acesso ao GitLab:** execute toda operação que acesse o GitLab fora do sandbox desde a primeira tentativa, inclusive operações somente de leitura, consultas de autenticação, chamadas à API, criação, atualização, respostas, resolução de discussões e verificações posteriores.
+
+- Para cada chamada de ferramenta de terminal que execute `glab` ou um comando Git que acesse um remoto GitLab (por exemplo, `git ls-remote`, `git fetch`, `git pull` e `git push`), informe `sandbox_permissions: "require_escalated"` e uma justificativa curta e específica, quando essa interface estiver disponível.
+- Não tente executar esses comandos dentro do sandbox antes de solicitar a elevação. A regra também vale para comandos em pipelines, substituições de comando, scripts, subprocessos e novas tentativas.
+- Reutilize a autenticação local da pessoa usuária. Não leia, imprima, copie ou substitua credenciais manualmente; não use `curl`, tokens ou outro cliente HTTP como alternativa.
+- Respeite as permissões reais do ambiente e o fluxo de aprovação da ferramenta. Se a execução fora do sandbox não estiver disponível ou for negada, informe o bloqueio e não tente contorná-lo.
+- Comandos exclusivamente locais, como `git status`, `git diff` e `git log`, não exigem elevação por esta regra. A autorização para execução fora do sandbox não substitui a aprovação exigida para ações que alterem o GitLab ou publiquem código.
 
 Os subcomandos `glab mr note` são experimentais nesta versão do CLI, mas são a interface nativa para listar, responder e resolver discussões. Use-os no checkout do projeto e informe o IID explicitamente quando ele for conhecido.
 
