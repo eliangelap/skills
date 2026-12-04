@@ -9,7 +9,13 @@ Crie o Merge Request com `glab`. A pessoa autenticada no `glab` deve ser sempre 
 
 ## Execução com `glab`
 
-Sempre execute qualquer comando `glab` fora do sandbox, com `sandbox_permissions: "require_escalated"`, inclusive consultas, criação e confirmação do MR. Isso permite reutilizar a credencial local da pessoa usuária. Não use `curl`, tokens ou outros clientes HTTP como alternativa.
+**Regra obrigatória de acesso ao GitLab:** execute toda operação que acesse o GitLab fora do sandbox desde a primeira tentativa, inclusive operações somente de leitura, consultas de autenticação, chamadas à API, criação, atualização, respostas, resolução de discussões e verificações posteriores.
+
+- Para cada chamada de ferramenta de terminal que execute `glab` ou um comando Git que acesse um remoto GitLab (por exemplo, `git ls-remote`, `git fetch`, `git pull` e `git push`), informe `sandbox_permissions: "require_escalated"` e uma justificativa curta e específica, quando essa interface estiver disponível.
+- Não tente executar esses comandos dentro do sandbox antes de solicitar a elevação. A regra também vale para comandos em pipelines, substituições de comando, scripts, subprocessos e novas tentativas.
+- Reutilize a autenticação local da pessoa usuária. Não leia, imprima, copie ou substitua credenciais manualmente; não use `curl`, tokens ou outro cliente HTTP como alternativa.
+- Respeite as permissões reais do ambiente e o fluxo de aprovação da ferramenta. Se a execução fora do sandbox não estiver disponível ou for negada, informe o bloqueio e não tente contorná-lo.
+- Comandos exclusivamente locais, como `git status`, `git diff` e `git log`, não exigem elevação por esta regra. A autorização para execução fora do sandbox não substitui a aprovação exigida para ações que alterem o GitLab ou publiquem código.
 
 Execute os comandos abaixo no diretório do repositório-alvo. Os exemplos usam variáveis de shell apenas para evitar que informações obtidas em uma etapa sejam redigitadas ou presumidas nas etapas seguintes.
 
