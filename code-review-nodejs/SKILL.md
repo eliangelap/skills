@@ -57,7 +57,7 @@ Comentar toda violacao encontrada nas linhas alteradas.
 | `long-function.rule.ts` | Funcao ou arrow com mais de 40 linhas deve ser comentada e sugerir extracao. | Permitido em `*.container.registry.ts`, `main.ts`, `@worker/config.ts`, `common/infra/{mock,http,observability}.ts`, `documentation.decorator.ts`, scripts de migration |
 | `any-param.rule.ts` | Qualquer `any` em parametro, retorno, generic, cast, variavel ou declaracao de biblioteca de codigo de producao deve ser comentado. | Permitido exclusivamente em testes e mocks. Fora desses contextos, exigir tipo/interface que modele o contrato ou, quando isso nao for possivel com seguranca, `unknown` com estreitamento antes do consumo. |
 | `no-comment.rule.ts` | Qualquer comentario (`//` ou `/* */`) em `application/*.use.case.ts`, `domain/**/*.ts` e `infra/**/*.ts` deve ser comentado. | Permitido em `.container.registry.ts`, modulo `observability/` e comentario `/* eslint-disable */` justificado |
-| `core-layer-spec.rule.ts` | Arquivo novo em `@core/<mod>/{application,domain,infra}/` sem spec em `__test__/` deve ser comentado. Spec vazia ou generica tambem deve ser comentada. | Nao exigir spec para mocks, `domain/gateway/*.gateway.ts`, `*.enum.ts`, `key.ts` e modulo `common/` |
+| `core-layer-spec.rule.ts` | Arquivo novo em `@core/<mod>/{application,domain,infra}/` sem spec em `__test__/` deve ser comentado. Spec vazia ou generica tambem deve ser comentada. | Nao exigir spec para mocks, `domain/gateway/*.entities.ts` que contenham apenas interfaces (sem dispensar testes de contrato tipados exigidos pelo projeto), enums em `*.entities.ts` sem comportamento testável, `key.ts` e modulo `common/` |
 
 Nao tratar `Dangerfile.ts` e `types.ts` como regras proprias.
 
@@ -80,7 +80,7 @@ Aplicar a regra de ouro: zero logica de negocio em `@server`. Controller deve se
 application/<acao>.use.case.ts
 domain/entity/<name>.entity.ts
 domain/entity/<name>.entities.ts
-domain/gateway/<name>.gateway.ts
+domain/gateway/<name>.entities.ts
 infra/<name>.db.gateway.ts
 infra/<name>.container.registry.ts
 __test__/*.spec.ts
@@ -110,6 +110,8 @@ Comentar quando houver:
 - Chamada fora do padrao `registry.acao.execute(...)`.
 
 ## Validar Naming e Contratos
+
+- Verificar obrigatoriamente os sufixos dos arquivos novos ou alterados: DTOs (inclusive classes decoradas), enums e contratos de interfaces (inclusive interfaces de gateway) devem estar em `*.entities.ts`; entidades mapeadas no ORM devem estar exclusivamente em `*.entity.ts`, uma por arquivo. Comentar desvios, inclusive o uso de `*.dto.ts`, `*.enum.ts`, `*.interface.ts`, `*.contract.ts` ou `*.gateway.ts` para essas declarações. Adaptadores concretos de gateway mantêm seus sufixos existentes, como `*.db.gateway.ts` e `*.http.gateway.ts`. Não exigir renomeações em massa de arquivos fora do escopo do diff; reportar convenções legadas como dívida preexistente.
 
 - Exigir que todo alias `type` novo ou alterado comece com `T`, toda `interface` nova ou alterada comece com `I` e todo `enum` novo ou alterado comece com `E`, sempre seguidos de PascalCase. Exemplos válidos: `type TCreateOrderInput`, `interface IOrderGateway` e `enum EOrderStatus`. Comentar cada declaração do diff que não cumprir a convenção, inclusive contratos, DTOs, props e tipos auxiliares.
 - Arquivos de use case em kebab-case e classe derivada exatamente do arquivo: remova `.use.case.ts`, converta os segmentos para PascalCase e acrescente `UseCase` (`get-status.use.case.ts` → `GetStatusUseCase`).
