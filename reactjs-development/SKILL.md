@@ -16,6 +16,24 @@ Implemente a demanda aderindo à arquitetura e às convenções já presentes no
 5. Trabalhe em TDD: escreva ou ajuste o spec, confirme a falha, implemente o mínimo necessário e valide em verde. Prefira o subdiretório `__test__` da camada ou do diretório do arquivo testado; a regra do projeto também aceita o spec irmão do arquivo. Use a terminação `.spec.ts` ou `.spec.tsx`, conforme a extensão do código testado. Ao criar ou alterar artefatos executáveis de `@core`, mantenha specs relevantes para cada artefato alterado, incluindo domínio, aplicação, infraestrutura, registry e `key.ts` quando aplicável; não crie specs para mocks que só forneçam dados aos testes.
 6. Valide inicialmente no escopo alterado. Finalize com os comandos definidos pelo repositório — normalmente `yarn lint` e `yarn test` — e informe com clareza o que não pôde ser executado e por quê. Antes de qualquer commit, execute o comando de lint do projeto com correção automática (`yarn lint --fix` ou o equivalente definido pelo repositório) e revise as alterações produzidas antes do stage.
 
+## Integração com Design Patterns
+
+Consulte obrigatoriamente a skill `design-patterns` em modo `--select` antes de decidir sobre criação ou reestruturação de módulos, refatorações estruturais, variações de regras, integrações, composição, redução de acoplamento ou novas abstrações. Use `--design` quando a demanda for validar uma especificação antes da implementação. Para ajustes triviais sem decisão de design, não carregue o catálogo desnecessariamente.
+
+Localize a skill instalada pelo nome `design-patterns` (no layout deste repositório, [SKILL.md](../design-patterns/SKILL.md)). Leia seu SKILL.md e apenas as seções relevantes de suas referências. Se indisponível, informe a limitação e prossiga com as regras locais e conhecimento consolidado; não instale nem baixe dependências automaticamente.
+
+1. Inspecione a arquitetura, os padrões e os contratos existentes no escopo da demanda.
+2. Identifique o problema concreto e compare o padrão candidato com a solução atual e uma alternativa simples sem novo padrão.
+3. Registre no planejamento a decisão, motivo, trade-offs, responsabilidades, contratos e testes afetados. Se não houver benefício demonstrável, mantenha a solução existente.
+4. Implemente apenas o escopo autorizado, seguindo esta skill e TDD. A consulta de design não autoriza refatorações adicionais, alteração de contratos ou dependências.
+5. Valide comportamento, variantes, regressões e falhas pertinentes ao padrão escolhido.
+
+### Diretrizes específicas
+
+- Avalie composição de componentes, hooks, funções e contratos tipados antes de abstrações orientadas a classes. Considere Strategy para variações de comportamento, State para transições complexas, Adapter para contratos externos e Facade para simplificar interfaces realmente complexas; são candidatos, não exigências.
+- Preserve @core independente de React, regras de negócio em application e IO nos adaptadores, com acesso aos casos de uso pelo mecanismo de injeção existente. Não use hooks ou componentes para contornar essas fronteiras.
+- Não introduza contexto global, HOC, render props, classes, gerenciador de estado ou memoização apenas para aplicar um padrão. Avalie ciclo de vida, regras de hooks, dependências reativas, cancelamento e concorrência de requisições quando pertinentes.
+
 ## Arquitetura e dependências
 
 - Mantenha `@core` independente de React, React Router, Ant Design, `react-hook-form` e APIs do navegador. Ele contém regras de negócio, contratos, entidades e casos de uso.

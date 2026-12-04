@@ -20,6 +20,23 @@ Revisar apenas o diff solicitado e priorizar bugs, regressoes, riscos e gaps de 
 4. Verificar se as regras de negocio novas ou alteradas sao coerentes entre si, com o fluxo existente e com os invariantes esperados do dominio.
 5. Responder em Portugues do Brasil, salvo pedido explicito em outro idioma.
 
+## Integração com Design Patterns
+
+Em todo code review, avalie a necessidade de analisar design patterns dentro do diff. Consulte obrigatoriamente a skill `design-patterns` em modo `--code` quando houver mudança de arquitetura, responsabilidades, abstrações, composição, acoplamento, integrações ou padrões existentes, ou sinais concretos de anti-patterns. Em diffs triviais sem impacto de design, dispense o carregamento do catálogo.
+
+Localize a skill instalada pelo nome `design-patterns` (no layout deste repositório, [SKILL.md](../design-patterns/SKILL.md)). Leia seu SKILL.md e apenas as seções relevantes de suas referências. Se indisponível, informe a limitação e prossiga com as regras locais e conhecimento consolidado; não instale nem baixe dependências automaticamente.
+
+1. Restrinja a análise ao diff solicitado; leia código não alterado somente como contexto necessário. Não converta o review em auditoria geral nem gere relatório separado em docs/review, salvo solicitação explícita.
+2. Identifique padrões pelo comportamento, avalie adequação e compare alternativas mais simples; não trate ausência de um padrão como defeito por si só.
+3. Registre finding apenas quando houver violação de regra obrigatória ou problema concreto introduzido/agravado pelo diff. Cite arquivo e linha, evidência, impacto, severidade, alternativa e teste pertinente. Oportunidades opcionais devem ser identificadas como sugestões, não bloqueios; dívida preexistente deve ser separada dos findings do diff.
+4. Preserve o formato, a prioridade de bugs/regressões/segurança e as demais validações desta skill. Não altere código nem refatore em um review apenas por consultar design-patterns.
+
+### Diretrizes específicas
+
+- Avalie acoplamento entre controller/worker, casos de uso e gateways; DI e ciclo de vida; regras de negócio deslocadas; factories, estratégias e adaptadores redundantes; acesso a dados e abstrações de Repository; resiliência, filas e consistência. Não exija um padrão quando a solução existente é suficiente.
+- As regras específicas de arquitetura, persistência ORM e segurança desta skill continuam obrigatórias. Não use recomendações genéricas de Repository para aceitar SQL direto proibido, nem DI para justificar container paralelo.
+- Em retry, mensageria e processos distribuídos, procure evidências de efeitos duplicados, falhas parciais, idempotência, limites e tratamento de erros; solicite testes pertinentes ao risco.
+
 ## Preparar Runtime e Validar
 
 Antes de executar testes ou qualquer script do repositório, identifique a versão de Node exigida em `.nvmrc`, `package.json` ou configuração equivalente e compare-a com `node --version`. Se a versão atual não atender ao requisito, carregue o NVM e execute `nvm install <versão>` se necessário, seguido de `nvm use <versão>`; confirme a versão ativa com `node --version`.

@@ -17,6 +17,24 @@ Desenvolva mudanças aderentes à arquitetura existente. Antes de editar, inspec
 6. Trabalhe em TDD: escreva o spec, execute-o para confirmar a falha, implemente o mínimo necessário e execute-o novamente. Ao criar ou ampliar testes em `@core`, inventarie todos os artefatos executáveis do escopo e crie ou complete specs para cada um, sem limitar a cobertura aos casos de uso; inclua obrigatoriamente o diretório `domain`. Crie obrigatoriamente testes de contrato tipados para cada interface em `domain/gateway`, verificando assinaturas, parâmetros e retornos esperados pelos consumidores. Não crie specs para arquivos de `mock/`: eles fornecem dados e dublês aos testes. Mantenha `describe` e `it` em inglês; mantenha mensagens de negócio em português.
 7. Valide apenas no escopo necessário durante a implementação e finalize com `yarn lint`, `yarn test` e, para mudanças HTTP, dados ou integração, `yarn test:e2e`. Antes de qualquer commit, execute o comando de lint do projeto com correção automática (`yarn lint --fix` ou o equivalente definido pelo repositório) e revise as alterações produzidas antes do stage. Execute os comandos na versão de Node confirmada no passo 3; se algum não puder ser executado, informe o motivo e a falha observada, sem apresentá-lo como validado. Informe limitações de ambiente (Oracle, Redis, credenciais ou serviços externos) sem ocultá-las.
 
+## Integração com Design Patterns
+
+Consulte obrigatoriamente a skill `design-patterns` em modo `--select` antes de decidir sobre criação ou reestruturação de módulos, refatorações estruturais, variações de regras, integrações, composição, redução de acoplamento ou novas abstrações. Use `--design` quando a demanda for validar uma especificação antes da implementação. Para ajustes triviais sem decisão de design, não carregue o catálogo desnecessariamente.
+
+Localize a skill instalada pelo nome `design-patterns` (no layout deste repositório, [SKILL.md](../design-patterns/SKILL.md)). Leia seu SKILL.md e apenas as seções relevantes de suas referências. Se indisponível, informe a limitação e prossiga com as regras locais e conhecimento consolidado; não instale nem baixe dependências automaticamente.
+
+1. Inspecione a arquitetura, os padrões e os contratos existentes no escopo da demanda.
+2. Identifique o problema concreto e compare o padrão candidato com a solução atual e uma alternativa simples sem novo padrão.
+3. Registre no planejamento a decisão, motivo, trade-offs, responsabilidades, contratos e testes afetados. Se não houver benefício demonstrável, mantenha a solução existente.
+4. Implemente apenas o escopo autorizado, seguindo esta skill e TDD. A consulta de design não autoriza refatorações adicionais, alteração de contratos ou dependências.
+5. Valide comportamento, variantes, regressões e falhas pertinentes ao padrão escolhido.
+
+### Diretrizes específicas
+
+- Avalie Strategy/State para variações reais de comportamento; Adapter para integrações; Factory/Builder para criação variável; Repository para persistência; DI para composição; Retry, Circuit Breaker e padrões de mensageria para falhas e fluxos distribuídos. São candidatos, não exigências.
+- Prefira providers, módulos, interceptors e mecanismos de DI já adotados; não crie Singleton manual, container paralelo ou wrappers redundantes. Preserve controller/worker → caso de uso → contrato → adaptador e as regras de negócio em application.
+- Em persistência, prevalece [persistencia-orm.md](references/persistencia-orm.md): Repository primeiro, QueryBuilder justificado e parametrizado, SQL direto somente com autorização explícita. Em resiliência, avalie idempotência, limites de retry, duplicatas, consistência e falhas parciais.
+
 ## Seleção de referência
 
 - Para qualquer implementação, leia as regras complementares e limites de código em [architecture.md](references/architecture.md), aplicando as seções específicas ao escopo alterado.

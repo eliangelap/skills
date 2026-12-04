@@ -22,6 +22,23 @@ Fonte: README do projeto e `rules/*.rule.ts` do próprio projeto.
 4. Responder em **Português do Brasil**.
 5. Comentar **apenas o que está no diff**. Se citar contexto não alterado, deixar isso explícito.
 
+## Integração com Design Patterns
+
+Em todo code review, avalie a necessidade de analisar design patterns dentro do diff. Consulte obrigatoriamente a skill `design-patterns` em modo `--code` quando houver mudança de arquitetura, responsabilidades, abstrações, composição, acoplamento, integrações ou padrões existentes, ou sinais concretos de anti-patterns. Em diffs triviais sem impacto de design, dispense o carregamento do catálogo.
+
+Localize a skill instalada pelo nome `design-patterns` (no layout deste repositório, [SKILL.md](../design-patterns/SKILL.md)). Leia seu SKILL.md e apenas as seções relevantes de suas referências. Se indisponível, informe a limitação e prossiga com as regras locais e conhecimento consolidado; não instale nem baixe dependências automaticamente.
+
+1. Restrinja a análise ao diff solicitado; leia código não alterado somente como contexto necessário. Não converta o review em auditoria geral nem gere relatório separado em docs/review, salvo solicitação explícita.
+2. Identifique padrões pelo comportamento, avalie adequação e compare alternativas mais simples; não trate ausência de um padrão como defeito por si só.
+3. Registre finding apenas quando houver violação de regra obrigatória ou problema concreto introduzido/agravado pelo diff. Cite arquivo e linha, evidência, impacto, severidade, alternativa e teste pertinente. Oportunidades opcionais devem ser identificadas como sugestões, não bloqueios; dívida preexistente deve ser separada dos findings do diff.
+4. Preserve o formato, a prioridade de bugs/regressões/segurança e as demais validações desta skill. Não altere código nem refatore em um review apenas por consultar design-patterns.
+
+### Diretrizes específicas
+
+- Avalie composição, responsabilidades de componentes e hooks, contratos, DI, fronteiras entre @core e @presentation, adaptação de integrações, estado derivado, transições e efeitos. Prefira soluções idiomáticas React; não exija classes GoF, contexto global ou abstrações adicionais sem benefício demonstrável.
+- Não use um padrão para justificar IO em componentes/hooks, dependência de React em @core, regras de negócio em apresentação ou infraestrutura, ou instanciação manual contrária ao registry do projeto.
+- Verifique se a abstração preserva regras de hooks, reatividade, ciclo de vida, cancelamento, concorrência e tratamento de estados de erro quando aplicáveis; solicite testes que reproduzam o risco.
+
 ## Validações automáticas (`rules/`)
 
 Aplicar no diff todas as rules do projeto, mesmo que o pipeline esteja desligado, a lista de exceções esteja desatualizada ou o `Dangerfile` não esteja rodando.
