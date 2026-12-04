@@ -1,0 +1,3 @@
+interface:
+  display_name: "Testes para APIs NestJS"
+  short_description: "Crie e amplie testes para projetos NestJS em camadas"

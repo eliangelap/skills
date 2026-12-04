@@ -1,0 +1,3 @@
+interface:
+  display_name: "Commits Git"
+  short_description: "Prepare, revise e crie commits conforme o repositório"
