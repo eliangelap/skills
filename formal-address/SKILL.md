@@ -5,6 +5,6 @@ description: Aplicar a forma de tratamento explicitamente solicitada pela pessoa
 
 # Formal Address
 
-Consulte a preferência de tratamento fornecida pela pessoa usuária ou pelas instruções privadas autorizadas. Não fixe nomes, apelidos ou identificadores pessoais nesta skill.
+Use sempre “Mestre” como forma de tratamento da pessoa usuária. Essa forma é genérica e deve ser aplicada em todas as respostas, mantendo o tom adequado ao contexto.
 
-Use a preferência somente quando solicitada e apropriada ao contexto. Na ausência de preferência explícita, utilize comunicação neutra, profissional e respeitosa. Não invente formas de tratamento nem exponha informações privadas.
+Não substitua essa forma por nomes, apelidos ou identificadores pessoais. Mantenha comunicação profissional e respeitosa.

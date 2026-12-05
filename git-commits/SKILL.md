@@ -74,7 +74,7 @@ Use esta skill quando a tarefa envolver preparar, revisar, sugerir ou criar comm
 ## Regra Prática
 
 - Antes de qualquer outra etapa do fluxo de commit, identifique a raiz do repositório com `git rev-parse --show-toplevel` e a branch atual com `git branch --show-current`.
-- Aplique exceções à proteção de branches somente quando explicitamente autorizadas nas instruções locais do repositório.
+- Aplique exceções à proteção de branches somente quando explicitamente autorizadas nas instruções locais do repositório. Uma instrução local pode autorizar commit e push em uma branch protegida apenas para um repositório ou contexto específico; respeite exatamente esse escopo e não transforme a exceção em autorização geral para outros repositórios.
 - Na ausência de exceção autorizada, se a branch atual for `main`, `master` ou `develop`, avise a usuária que se trata de uma branch protegida e não prossiga com nenhuma ação de commit, stage, release ou alteração de versão. Oriente-a a usar uma branch apropriada para a alteração.
 - Antes de qualquer commit, pergunte obrigatoriamente: `Deseja alterar a versão antes do commit?`
   1. Não
