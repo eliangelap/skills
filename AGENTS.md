@@ -41,6 +41,10 @@ informações pessoais, corporativas ou confidenciais.
 
 ## Orientações
 
+### Exceção de branch protegida neste repositório
+
+Neste repositório, é permitido criar commits e executar push na branch `develop`. Essa exceção vale somente para este repositório e não autoriza operações em branches protegidas de outros repositórios. As branches `main` e `master` continuam protegidas.
+
 Sempre que alterar qualquer arquivo deste repositório, execute o fluxo completo de versionamento antes de encerrar a tarefa:
 - revisar o estado do git
 - fazer `git add` dos arquivos pertinentes
