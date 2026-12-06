@@ -40,7 +40,8 @@ Para apresentação, teste a interação observável: estados inicial, carregand
 - Use `describe` e `it` em inglês; preserve em português os textos de negócio apresentados ao usuário.
 - Reutilize factories e mocks existentes. Mantenha mocks tipados com `satisfies` ou os tipos nativos da ferramenta, sem casts inseguros para esconder erros.
 - Em casos de uso, verifique resultado, parâmetros e interações com gateways.
-- Em gateway HTTP, valide request, transformação de resposta e conversão de erro sem fazer chamada de rede real.
+- Em gateway HTTP, valide request, adaptação técnica da integração, retorno conforme o contrato e propagação de falhas técnicas, sem realizar chamadas reais de rede.
+- Teste parsing, normalização, validação, transformação orientada ao domínio e conversão de erros de negócio nos casos de uso responsáveis da camada `application`.
 - Em componentes e hooks, aguarde atualizações assíncronas e asserte o resultado visível ou a interação pública, não estados privados.
 
 Execute primeiro a suíte ou arquivo diretamente impactado. Antes de encerrar, execute `yarn lint` e `yarn test` ou os equivalentes definidos pelo repositório. Registre limitações causadas por dependências de ambiente, browser, serviço ou credenciais.

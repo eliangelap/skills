@@ -150,7 +150,8 @@ import { CreateCropUseCase } from '@core/modules/crop/application/create.use.cas
 - Apontar `catch` que apenas registra na observabilidade e permite a continuação silenciosa do fluxo. O erro deve ser propagado ou convertido conforme o contrato após o registro, e a UI deve receber o estado de erro adequado; observabilidade não é tratamento de erro.
 - Apontar `catch (error)` quando `error` não for usado no bloco. Nessa situação, exigir `catch { ... }`; declarar a variável somente quando ela for necessária, por exemplo, para preservar a causa, registrar contexto ou converter a exception.
 - `*.http.gateway.ts` deve usar o client centralizado via DI.
-- Erros HTTP devem ser convertidos em exceptions de domínio.
+- Gateways HTTP devem propagar falhas técnicas conforme o contrato da integração, sem criar, converter ou traduzir exceptions e mensagens de domínio.
+- Quando necessária, a conversão de falhas técnicas em exceptions de domínio deve ocorrer no caso de uso responsável da camada `application`.
 - Ao encontrar acesso a propriedade, método ou índice após chamada cujo retorno possa ser `null` ou `undefined`, comentar a ausência de guarda com optional chaining (`?.`), pois ela pode causar `TypeError: Cannot read properties of null`.
 - Não exigir `?.` cegamente: avaliar o contrato do fluxo. Quando a tela, o componente ou a ação não puder continuar corretamente sem o objeto, exigir uma validação/guarda explícita que interrompa o processamento, exiba o estado de erro apropriado ou use a exception padronizada; optional chaining que apenas propaga `undefined` nesse caso é bug.
 - Toda env de runtime deve usar `VITE_`.
