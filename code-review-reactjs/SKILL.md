@@ -20,7 +20,7 @@ Fonte: README do projeto e `rules/*.rule.ts` do próprio projeto.
 2. Ler os arquivos alterados e o contexto suficiente para entender impacto e dependências.
 3. Revisar primeiro por bugs, regressões, riscos e ausência de testes.
 4. Responder em **Português do Brasil**.
-5. Comentar **apenas o que está no diff**. Se citar contexto não alterado, deixar isso explícito.
+5. Restringir findings ao diff e aos comportamentos afetados; registrar separadamente dívidas preexistentes relevantes e bloqueios obrigatórios de validação. Identificar explicitamente o contexto não alterado.
 
 ## Integração com Design Patterns
 
@@ -52,7 +52,7 @@ Aplicar no diff todas as rules do projeto, mesmo que o pipeline esteja desligado
 | `any-param.rule.ts` | `any` em parâmetros de funções: comentar. | Permitido exclusivamente em testes e mocks. Fora desses contextos, exigir tipo/interface que modele o contrato ou, quando isso não for possível com segurança, `unknown` com estreitamento antes do consumo. |
 | `no-comment.rule.ts` | Qualquer comentário em `application/*.use.case.ts`, `domain/**/*.ts`, `infra/**/*.ts` (exceto `.container.ts`) e em qualquer `.ts/.tsx` de `@presentation/`: comentar. | Apenas `/* eslint-disable */` justificado |
 | `inline-style.rule.ts` | `<elem ... style={{` em `.tsx`: comentar e exigir mover para `styles.ts`. | Permitido em `Dangerfile.ts`, `@presentation/components/layout/index.tsx`, `@presentation/components/common/icons/**`, `*.styles.ts` |
-| `core-layer-spec.rule.ts` | Ao tocar um módulo, verificar todos os arquivos de `application`, `domain` e `infra` sem spec correspondente em `__test__/` ou como arquivo irmão: comentar. Spec vazia ou genérica: comentar. | Não exigir spec para mocks e módulo `common/`; `key.ts` também exige spec. |
+| `core-layer-spec.rule.ts` | Ao tocar um módulo, verificar todos os arquivos de produção de `application`, `domain` e `infra`, inclusive interfaces, aliases, DTOs, enums, registries e `key.ts`, quanto ao spec correspondente em `__test__/` ou como arquivo irmão permitido. Verificar também qualidade dos specs. Classificar findings do diff, dívida preexistente e bloqueios locais separadamente. | Preservar as exceções efetivas da rule local para mocks e `common/`, sem estender a exceção de `common/` à política geral de spec por arquivo. Arquivos de teste e mocks exclusivos de teste não exigem specs próprios. |
 
 ### Rules standalone
 
@@ -66,6 +66,18 @@ Aplicar no diff todas as rules do projeto, mesmo que o pipeline esteja desligado
 | `run-react-usage.js` | Runner standalone para `react-usage.rule.ts`. | Aplicar no diff também |
 
 As regras standalone executadas por `run-react-usage.js` percorrem o repositório, não apenas o diff. Reporte violações fora do diff como dívida preexistente ou bloqueio do runner, sem classificá-las como finding introduzido pela alteração revisada.
+
+## Cobertura obrigatória por arquivo
+
+Consulte [a referência de testes de desenvolvimento ReactJS](../reactjs-development/references/testing.md) como fonte central dos critérios. Todo arquivo de código de produção deve possuir seu próprio spec, inclusive em `@presentation` e demais camadas; cobertura indireta não substitui spec próprio. Interfaces, aliases e DTOs declarativos exigem testes de contrato tipados efetivamente compilados; enums exigem validação de membros, valores e compatibilidade. Preserve specs de registries e `key.ts`. Não aceite testes vazios ou tautológicos; não exija specs de testes ou mocks exclusivos de teste.
+
+Inventarie todos os arquivos de produção do módulo tocado. Compare com a base e avalie os consumidores e comportamentos afetados, mesmo quando não alterados diretamente. Classifique:
+
+- **Finding do diff:** spec obrigatório ausente ou insuficiente em arquivo novo ou alterado, comportamento afetado sem cobertura pertinente, ou cobertura removida/agravada pelo diff.
+- **Dívida preexistente:** lacuna já existente em arquivo não alterado e sem comportamento afetado. Continua sendo violação da política geral, não dispensa de cobertura; não a apresente como regressão nem exija correção fora do escopo sem autorização.
+- **Bloqueio obrigatório:** falha de Danger, pipeline ou regra local obrigatória, inclusive quando causada por dívida preexistente. Registre o efeito sobre a aprovação separadamente, sem ocultar a origem da falha.
+
+Leia a implementação local de `core-layer-spec.rule.ts`, o Dangerfile e as configurações de cobertura. Preserve a execução ou verificação integral das regras obrigatórias, mesmo quando percorrerem todo o módulo. Não ignore regras, reduza thresholds nem crie specs artificiais para contorná-las. Preserve o TDD e não presuma RED/GREEN apenas pela existência de specs; informe evidências, comandos, resultados e limitações. Não transforme a revisão em auditoria geral do repositório.
 
 ## Camadas e responsabilidades
 
@@ -207,8 +219,10 @@ Apontar toda violação encontrada em linhas novas ou alteradas.
 ## Formato da resposta
 
 1. Listar findings primeiro, do mais grave para o menos grave, com referência de arquivo e linha quando possível.
-2. Depois listar perguntas abertas ou assumptions.
-3. Encerrar com um resumo breve apenas se agregar valor.
-4. Se não houver findings, dizer isso explicitamente e citar riscos residuais ou lacunas de teste.
+2. Listar separadamente bloqueios obrigatórios de validação e dívidas preexistentes relevantes, quando existirem.
+3. Informar testes e validações executados, resultados e limitações.
+4. Depois listar perguntas abertas ou assumptions.
+5. Encerrar com um resumo breve apenas se agregar valor.
+6. Se não houver findings do diff, dizer isso explicitamente, mesmo quando houver dívidas preexistentes ou bloqueios, e esclarecer se estes impedem a aprovação.
 
 Antes de qualquer commit, executar o comando de lint do projeto com correção automática (`yarn lint --fix` ou o equivalente definido pelo repositório) e revisar as alterações produzidas antes do stage.
