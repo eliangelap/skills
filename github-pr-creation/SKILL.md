@@ -9,9 +9,12 @@ Crie a Pull Request (PR) com `gh`. A pessoa autenticada no `gh` deve ser sempre 
 
 ## Execução com `gh`
 
-- Execute operações que acessem o GitHub usando `gh` e a autenticação já configurada. Não leia, imprima, copie ou substitua credenciais manualmente; não use `curl`, tokens ou outro cliente HTTP como alternativa.
-- Respeite as permissões reais do ambiente e o fluxo de aprovação para chamadas remotas e ações que alterem o GitHub ou publiquem código. Se uma execução remota for negada, informe o bloqueio e não tente contorná-lo.
-- Comandos exclusivamente locais, como `git status`, `git diff` e `git log`, não acessam o GitHub.
+- **Regra obrigatória de acesso ao GitHub:** execute toda operação que acesse o GitHub fora do sandbox desde a primeira tentativa, inclusive consultas somente de leitura, verificações de autenticação, chamadas à API, criação, atualização e verificações posteriores.
+- Para cada chamada de terminal que execute `gh` ou um comando Git que acesse um remoto GitHub (por exemplo, `git ls-remote`, `git fetch`, `git pull` e `git push`), informe `sandbox_permissions: "require_escalated"` e uma justificativa curta e específica, quando essa interface estiver disponível.
+- Não tente executar esses comandos dentro do sandbox antes de solicitar a elevação. A regra também vale para comandos em pipelines, substituições de comando, scripts, subprocessos e novas tentativas.
+- Reutilize a autenticação local da pessoa usuária. Não leia, imprima, copie ou substitua credenciais manualmente; não use `curl`, tokens ou outro cliente HTTP como alternativa.
+- Respeite as permissões reais do ambiente e o fluxo de aprovação da ferramenta. Se a execução fora do sandbox não estiver disponível ou for negada, informe o bloqueio e não tente contorná-lo. A autorização para execução fora do sandbox não substitui a aprovação exigida para ações que alterem o GitHub ou publiquem código.
+- Comandos exclusivamente locais, como `git status`, `git diff` e `git log`, não exigem elevação por esta regra.
 - Execute os comandos no diretório do repositório-alvo. Use `gh <comando> --help` para confirmar opções se a versão instalada divergir das instruções abaixo.
 
 ### Identificar repositório, autenticação e assignee
