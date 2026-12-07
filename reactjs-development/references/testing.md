@@ -4,7 +4,7 @@ Siga as bibliotecas e scripts já configurados no `package.json`. Não presuma q
 
 ## Obrigatoriedade de testes por arquivo
 
-Todo arquivo de código de produção deve possuir seu próprio `.spec.ts` ou `.spec.tsx`, independentemente da camada (`@core`, `@presentation` ou outra), sufixo ou existência de comportamento em runtime. O nome do spec deve corresponder ao arquivo testado; prefira `__test__` na camada ou diretório correspondente e aceite spec irmão quando permitido localmente. Cobertura indireta não substitui o spec próprio. Não crie specs para arquivos de teste nem mocks utilizados exclusivamente como insumos de teste.
+Todo arquivo de código de produção deve possuir seu próprio `.spec.ts` ou `.spec.tsx`, independentemente da camada (`@core`, `@presentation` ou outra), sufixo ou existência de comportamento em runtime. Coloque o spec em um subdiretório `__test__` dentro do diretório do arquivo testado, mantendo no nome do spec o nome-base do arquivo de produção (por exemplo, `application/__test__/get-items.use.case.spec.ts`). Não use spec irmão. Cobertura indireta não substitui o spec próprio. Não crie specs para arquivos de teste nem mocks utilizados exclusivamente como insumos de teste.
 
 | Artefato | Cobertura obrigatória |
 | --- | --- |
