@@ -1,9 +1,9 @@
 ---
 name: github-pr-creation
-description: "Crie Pull Requests no GitHub com gh, atribuindo-os à pessoa autenticada e redigindo uma descrição detalhada em português do Brasil. Use quando a solicitação for abrir uma PR; não use apenas para revisar uma PR existente."
+description: "Crie Pull Requests no GitHub com gh, preparando título e descrição em português do Brasil e atribuindo a PR à conta autenticada. Use para abrir uma PR; não para revisar uma PR existente."
 ---
 
-# Criação de Pull Request no GitHub
+# Criação de Pull Requests no GitHub
 
 Crie a Pull Request (PR) com `gh`. A pessoa autenticada no `gh` deve ser sempre definida como assignee. Toda a descrição, incluindo título e seções, deve estar em português do Brasil.
 

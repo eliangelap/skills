@@ -1,9 +1,9 @@
 ---
 name: design-patterns
-description: Selecionar, avaliar e revisar design patterns em projetos de software, documentos de arquitetura, implementações, refatorações e code reviews. Use quando houver decisões sobre criação de objetos, composição, responsabilidades, acoplamento, persistência, resiliência, mensageria ou arquitetura, ou quando for solicitada análise de padrões GoF e modernos.
+description: Ajuda a selecionar padrões de projeto para uma demanda ou a avaliar seu uso em código e arquitetura, comparando alternativas e justificando trade-offs. Use em decisões, planejamento ou revisão de padrões GoF, arquiteturais e modernos; não altera código durante uma revisão.
 ---
 
-# Design Patterns
+# Seleção e Revisão de Padrões de Projeto
 
 Use padrões para resolver problemas concretos, não para aumentar a quantidade de abstrações. Baseado em [design-pattern-review](https://github.com/sirius-zuo/design-pattern-skill), com catálogo e template originais sob licença MIT (veja [LICENSE](LICENSE)).
 
