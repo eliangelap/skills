@@ -1,0 +1,33 @@
+{
+  "name": "eliangelap-skills",
+  "version": "1.0.0",
+  "description": "Reusable skills for software development, architecture, code review and prompt engineering.",
+  "skills": [
+    "./batch-files/",
+    "./code-review-laravel/",
+    "./code-review-nodejs/",
+    "./code-review-php-laravel/",
+    "./code-review-reactjs/",
+    "./codex-prompt-architect/",
+    "./data-analyst/",
+    "./design-patterns/",
+    "./development-effort-estimation/",
+    "./ecosystem-architecture-review/",
+    "./formal-address/",
+    "./git-commits/",
+    "./github-pr-creation/",
+    "./gitlab-mr-creation/",
+    "./gitlab-mr-thread-replies/",
+    "./java-development/",
+    "./jira-stories/",
+    "./nodejs-development/",
+    "./reactjs-development/",
+    "./tls-communication/",
+    "./unit-testing/"
+  ],
+  "interface": {
+    "displayName": "Development Skills",
+    "shortDescription": "Software engineering and development workflows",
+    "category": "Development"
+  }
+}
