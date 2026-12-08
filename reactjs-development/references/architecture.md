@@ -15,7 +15,7 @@ src/
     config/
 ```
 
-Use `domain/entity` e `domain/gateway` como organização conceitual para separar responsabilidades. Antes de criar essas subpastas fisicamente, confirme que a regra de arquitetura do repositório as permite. No `web-gestor-rural-v2`, as camadas são planas e somente `__test__` é uma subpasta permitida em `application`, `domain` e `infra`.
+Use `domain/entity` e `domain/gateway` como organização conceitual para separar responsabilidades. Antes de criar essas subpastas fisicamente, confirme que a regra de arquitetura do repositório as permite. Se as regras locais exigirem camadas planas, somente crie subpastas explicitamente permitidas, como `__test__`.
 
 Adapte a árvore à estrutura já usada pelo projeto; não crie pastas vazias nem camadas paralelas.
 
@@ -32,7 +32,7 @@ Um fluxo típico com Inversify é: página ou hook chama um atalho do registry; 
 
 ## Registry
 
-Em projetos com Inversify, use o registry de infraestrutura do módulo como única fronteira de consumo dos casos de uso. Crie símbolos únicos, faça bindings de contratos e exporte apenas os atalhos que os adaptadores de apresentação precisam. Compare com o módulo equivalente antes de escolher lifecycle ou tipo de binding. Mantenha specs em `__test__` da camada ou como arquivo irmão, conforme a regra do projeto.
+Em projetos com Inversify, use o registry de infraestrutura do módulo como única fronteira de consumo dos casos de uso. Crie símbolos únicos, faça bindings de contratos e exporte apenas os atalhos que os adaptadores de apresentação precisam. Compare com o módulo equivalente antes de escolher lifecycle ou tipo de binding. Mantenha specs em `__test__` conforme a convenção de testes da skill e as regras locais.
 
 ```ts
 import { crop } from '@core/modules/crop/infra/crop.container.registry';
@@ -44,6 +44,6 @@ Em projetos com Inversify, o container instancia casos de uso e gateways; não f
 
 ## HTTP, rotas e configuração
 
-Gateways HTTP usam o client centralizado por DI e convertem erros ao padrão de exceptions do projeto. Rotas protegidas, autenticação e notificações reutilizam as abstrações existentes. Variáveis de browser usam `import.meta.env.VITE_*`.
+Gateways HTTP usam o client centralizado por DI e propagam falhas técnicas; a conversão de erros de domínio cabe ao caso de uso responsável. Rotas protegidas, autenticação e notificações reutilizam as abstrações existentes. Variáveis de browser usam `import.meta.env.VITE_*`.
 
 Quando a demanda alterar rotas, permissões, interceptors ou configuração, use o par mais semelhante do projeto como fonte de integração e teste o fluxo de acesso autorizado e não autorizado que se aplicar.

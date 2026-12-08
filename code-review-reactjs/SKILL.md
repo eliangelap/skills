@@ -41,18 +41,20 @@ Localize a skill instalada pelo nome `design-patterns` (no layout deste reposit�
 
 ## Validações automáticas (`rules/`)
 
-Aplicar no diff todas as rules do projeto, mesmo que o pipeline esteja desligado, a lista de exceções esteja desatualizada ou o `Dangerfile` não esteja rodando.
+Aplicar as regras ao diff mesmo quando o pipeline ou o `Dangerfile` não estiverem ativos. Listas de arquivos ignorados são configuração local: não as reproduza nem as trate como convenção geral.
 
 ### Rules invocadas pelo `Dangerfile.ts`
 
-| Arquivo | Regra que deve aplicar | Exceções |
+| Arquivo | Regra que deve aplicar | Observações |
 |---|---|---|
-| `big-file.rule.ts` | Arquivo novo ou modificado **> 200 linhas**: comentar. Se cresceu por inflação sem refator, exigir split. | Permitido em `*.entity(.ies).ts`, `*.http.gateway.ts`, `*.documentation.ts`, `*.container.registry.ts`, `*.constraint.ts`, `*.styles.ts`, `main.ts`, `libs/uniface-orm/`, testes, mocks e lista nominal em `ignoredBigFileFiles` |
-| `long-function.rule.ts` | Função > **60 linhas** em `.ts/.js/.jsx`; **> 200 linhas** em `.tsx`: comentar e sugerir extração. | Permitido em `Dangerfile.ts`, `common/infra/{mock,http}.ts`, páginas nominais de auth/example/form em `@presentation` e lista nominal |
+| `big-file.rule.ts` | Arquivo novo ou modificado **> 200 linhas**: comentar. Se cresceu por inflação sem refator, exigir split. | Avalie o tamanho e a coesão no contexto do diff. |
+| `long-function.rule.ts` | Função > **60 linhas** em `.ts/.js/.jsx`; **> 200 linhas** em `.tsx`: comentar e sugerir extração. | Avalie a responsabilidade e a necessidade de extração. |
 | `any-param.rule.ts` | `any` em parâmetros de funções: comentar. | Permitido exclusivamente em testes e mocks. Fora desses contextos, exigir tipo/interface que modele o contrato ou, quando isso não for possível com segurança, `unknown` com estreitamento antes do consumo. |
-| `no-comment.rule.ts` | Qualquer comentário em `application/*.use.case.ts`, `domain/**/*.ts`, `infra/**/*.ts` (exceto `.container.ts`) e em qualquer `.ts/.tsx` de `@presentation/`: comentar. | Apenas `/* eslint-disable */` justificado |
-| `inline-style.rule.ts` | `<elem ... style={{` em `.tsx`: comentar e exigir mover para `styles.ts`. | Permitido em `Dangerfile.ts`, `@presentation/components/layout/index.tsx`, `@presentation/components/common/icons/**`, `*.styles.ts` |
-| `core-layer-spec.rule.ts` | Ao tocar um módulo, verificar todos os arquivos de produção de `application`, `domain` e `infra`, inclusive interfaces, aliases, DTOs, enums, registries e `key.ts`, quanto ao spec correspondente em `__test__/` dentro do diretório do arquivo testado. Verificar também qualidade dos specs. Classificar findings do diff, dívida preexistente e bloqueios locais separadamente. | Preservar as exceções efetivas da rule local para mocks e `common/`, sem estender a exceção de `common/` à política geral de spec por arquivo. Arquivos de teste e mocks exclusivos de teste não exigem specs próprios. |
+| `no-comment.rule.ts` | Qualquer comentário em `application/*.use.case.ts`, `domain/**/*.ts`, `infra/**/*.ts` e em qualquer `.ts/.tsx` de `@presentation/`: comentar. | Apenas `/* eslint-disable */` justificado |
+| `inline-style.rule.ts` | `<elem ... style={{` em `.tsx`: comentar e exigir mover para `styles.ts`. | Mantenha estilos em arquivos próprios. |
+| `component-folder-name.rule.ts` | Arquivos `.tsx`/`.jsx` em `src/` iniciam com minúscula, exceto nomes especiais aceitos; a pasta que contém `index.ts` ou `index.tsx` também inicia com minúscula. | Consulte as exclusões locais de testes e mocks. |
+| `component-structure.rule.ts` | Arquivo `.tsx`/`.jsx` com estilo local usa pasta com `index.tsx` e `styles.ts` ou `style.ts`. | A regra detecta import local ou arquivo de estilo irmão. |
+| `core-layer-spec.rule.ts` | Ao tocar um módulo, verificar todos os arquivos de produção de `application`, `domain` e `infra`, inclusive interfaces, aliases, DTOs, enums, registries e `key.ts`, quanto ao spec correspondente em `__test__/` dentro do diretório do arquivo testado. A rule verifica existência; avalie qualidade dos specs separadamente. Classificar findings do diff, dívida preexistente e bloqueios locais separadamente. | Arquivos de teste e mocks exclusivos de teste não exigem specs próprios. |
 
 ### Rules standalone
 
@@ -61,11 +63,11 @@ Aplicar no diff todas as rules do projeto, mesmo que o pipeline esteja desligado
 | `core-architecture.rule.ts` | Módulo novo em `@core/modules/<mod>/` fora do padrão: comentar. | Pastas permitidas: `application`, `domain`, `infra`, `__mock__`, `__mocks__`; subpastas `__test__`; gateway só em `domain/` ou `infra/` fora de `__test__/` |
 | `use-case-architecture.rule.ts` | Arquivo `<acao>.use.case.ts` em kebab-case, dentro de `application/`, sem `copy` no nome, com classe exportada cujo nome comece pelo PascalCase derivado do arquivo e termine em `UseCase`: `get-status.use.case.ts` → `GetStatusUseCase`. | Qualquer desvio: comentar |
 | `use-case-import.rule.ts` | `import ... from '*.use.case'` fora de `src/@core/modules/<mod>/infra/*.registry.(ts|js)`: comentar. | Hook/componente deve consumir via registry |
-| `domain-files.rule.ts` | `*.entities.ts`: DTOs (incluindo classes decoradas), `type/interface/enum`, exceto interfaces de gateway. `*.gateway.ts`: exatamente uma `interface I*Gateway`. `*.entity.ts`: exclusivamente uma entidade mapeada no ORM. Adaptadores concretos de gateway mantêm seus sufixos próprios. | Qualquer const/função: comentar |
-| `react-usage.rule.ts` | Em `.tsx` de `src/`: lógica aritmética em variável de corpo de componente ou `useEffect` com corpo que não seja uma única chamada de função. A regra desta skill também se aplica a `useCallback`, conforme a seção de delegação de lógica. | Exigir mover para use case/helper |
+| `domain-files.rule.ts` | Inspeciona arquivos `domain-entities.ts`, `domain-entity.ts` e `domain-gateway.ts`: respectivamente declarações exportadas de tipo/interface/enum; classe/tipo/interface; e uma interface exportada `I*Gateway`. A convenção geral de sufixos desta skill é verificada separadamente. | Qualquer const/função: comentar |
+| `react-usage.rule.ts` | Verifica aritmética em inicializadores e corpo de `useEffect` em `.tsx`; nos arquivos alterados, detecta padrões de download e normalização em `.tsx` e imports de domínio/registry em `@presentation/*.utils.ts`. A regra adicional desta skill também se aplica a `useCallback`, conforme a seção de delegação de lógica. | Exigir mover para use case/helper |
 | `run-react-usage.js` | Runner standalone para `react-usage.rule.ts`. | Aplicar no diff também |
 
-As regras standalone executadas por `run-react-usage.js` percorrem o repositório, não apenas o diff. Reporte violações fora do diff como dívida preexistente ou bloqueio do runner, sem classificá-las como finding introduzido pela alteração revisada.
+O runner passa arquivos alterados às rules, mas algumas percorrem o repositório ou complementam os candidatos com arquivos existentes; confirme o escopo efetivo em cada implementação. Reporte violações fora do diff como dívida preexistente ou bloqueio do runner, sem classificá-las como finding introduzido pela alteração revisada.
 
 ## Cobertura obrigatória por arquivo
 
@@ -136,8 +138,8 @@ import { CreateCropUseCase } from '@core/modules/crop/application/create.use.cas
 
 - Exigir que todo alias `type` novo ou alterado comece com `T`, toda `interface` nova ou alterada comece com `I` e todo `enum` novo ou alterado comece com `E`, sempre seguidos de PascalCase. Exemplos válidos: `type TFilters`, `interface IFiltersProps` e `enum EFilterStatus`. Comentar cada declaração do diff que não cumprir a convenção, inclusive contratos, DTOs, props e tipos auxiliares.
 - Use cases em arquivo kebab-case e classe derivada exatamente do arquivo: remova `.use.case.ts`, converta os segmentos para PascalCase e acrescente `UseCase` (`get-status.use.case.ts` → `GetStatusUseCase`).
-- Componentes em `PascalCase.tsx`.
-- Hooks em `useNome.tsx`.
+- Componentes exportados em PascalCase; arquivos `.tsx`/`.jsx` e pastas com `index.ts`/`index.tsx` iniciam com minúscula quando a regra local se aplica. Componentes com estilos locais usam pasta com `index.tsx` e `styles.ts` ou `style.ts`.
+- Hooks iniciados por `use`, conforme a extensão e convenção do projeto.
 
 ## Auth, observabilidade, HTTP, env e rotas
 
