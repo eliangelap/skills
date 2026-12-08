@@ -99,6 +99,14 @@ Comentar as seguintes violacoes:
 - Em gateways, manipulação de dados de domínio (parsing, normalização, filtro, agregação ou transformação orientada à regra), regras de negócio e tratamento, criação ou tradução de mensagens de erro. Exigir que esses comportamentos sejam movidos para `application/`; o gateway deve apenas adaptar a integração e propagar a falha técnica conforme o contrato.
 - Imports profundos com `../../../` quando path aliases deveriam ser usados.
 
+## Validar separação obrigatória da documentação dos controllers
+
+- Exija arquivo de documentação Swagger/OpenAPI separado no mesmo diretório do controller, preferencialmente `documentation.ts` ou `<nome>.documentation.ts`, conforme a convenção existente.
+- Rejeite schemas inline, propriedades aninhadas, campos obrigatórios, descrições de operações e definições de respostas/erros declarados diretamente no controller, inclusive em `@ApiOperation` e `@ApiResponse`.
+- Aceite decorators compostos, como `@ProcessingDocumentation.publish()`, ou referências importadas, como `@Decorator.documentation(Docs.findUnitStructures.summary, Docs.findUnitStructures.description, Docs.findUnitStructures.responses)`. Aceite `@ApiConsumes` e `@ApiBody` simples, sem schema inline.
+- Verifique a fidelidade da documentação ao contrato real e a preservação das rotas, status HTTP, autenticação, filtros e validação. Exija spec correspondente ao arquivo de documentação, com validação dos metadados e contratos observáveis.
+- Classifique violações introduzidas ou agravadas pelo diff como findings bloqueantes, com evidência e linha alterada; exija extração da documentação sem mudar o comportamento. Separe dívida preexistente não alterada dos findings bloqueantes.
+
 ## Validar Container Registry
 
 Confirmar que cada modulo `@core/<dom>` exporta use cases pre-instanciados em `<dom>.container.registry.ts`.
