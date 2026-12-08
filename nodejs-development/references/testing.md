@@ -37,6 +37,10 @@ Coloque testes de domínio no subdiretório do artefato se ele existir; caso con
 - Em gateways, mocke `DataSource` e repositórios; não acesse Oracle. Em registries, resolva todos os símbolos exportados, mocke fábricas compartilhadas e prefira verificar instância/comportamento quando o binding for dinâmico.
 - Em controllers, teste a delegação ao registry e use o módulo NestJS de teste quando o padrão local o fizer.
 
+## Testes da documentação dos controllers
+
+Crie um spec correspondente a cada arquivo de documentação novo ou alterado, no diretório de testes adotado pelo módulo HTTP (por exemplo, `@server/modules/<modulo>/__test__/documentation.spec.ts`). Valide o contrato Swagger/OpenAPI observável, incluindo metadados dos decorators, schemas de entrada e saída, status, campos obrigatórios e respostas de erro aplicáveis. Use a geração do documento OpenAPI ou a inspeção de metadados conforme o padrão local; não use testes vazios. Preserve os testes do controller e siga TDD.
+
 ## E2E e validação final
 
 Use `supertest` e `AppModule` real para E2E. Antes, confira seeds, credenciais, dependências externas e a ordem declarada das suítes. Depois de validar o escopo alterado, execute:
