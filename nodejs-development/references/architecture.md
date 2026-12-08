@@ -35,6 +35,10 @@ Para trabalho assíncrono, derive producer e consumer das bases comuns. Preserve
 
 Ao adicionar subscribers TypeORM, valide a necessidade e registre-os no `DatabaseService`. Mantenha cache, storage, observabilidade e OAuth como adaptadores de infraestrutura, usando os registries e fábricas existentes.
 
+### Documentação dos controllers
+
+A documentação Swagger/OpenAPI deve ficar em arquivo separado no mesmo diretório do controller (por exemplo, `documentation.ts` ou `<nome>.documentation.ts`). O controller apenas aplica decorators compostos ou referencia definições importadas; não declare schemas, descrições e respostas inline. Decorators simples de consumo e referência a DTO são permitidos. Preserve o contrato HTTP e siga a seção obrigatória do SKILL.md.
+
 ## Configuração e dados
 
 Leia as variáveis em `.env.{NODE_ENV}` e a configuração de banco antes de alterar conexões. Não execute seeds, E2E ou filas contra infraestrutura real sem as variáveis e o ambiente adequados. Mudanças que dependam de PK/FK devem respeitar a ordem de seeds e suítes E2E documentada no projeto.
