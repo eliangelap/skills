@@ -62,7 +62,7 @@ Aplicar no diff todas as rules do projeto, mesmo que o pipeline esteja desligado
 | `use-case-architecture.rule.ts` | Arquivo `<acao>.use.case.ts` em kebab-case, dentro de `application/`, sem `copy` no nome, com classe exportada cujo nome comece pelo PascalCase derivado do arquivo e termine em `UseCase`: `get-status.use.case.ts` → `GetStatusUseCase`. | Qualquer desvio: comentar |
 | `use-case-import.rule.ts` | `import ... from '*.use.case'` fora de `src/@core/modules/<mod>/infra/*.registry.(ts|js)`: comentar. | Hook/componente deve consumir via registry |
 | `domain-files.rule.ts` | `*.entities.ts`: DTOs (incluindo classes decoradas), `type/interface/enum`, exceto interfaces de gateway. `*.gateway.ts`: exatamente uma `interface I*Gateway`. `*.entity.ts`: exclusivamente uma entidade mapeada no ORM. Adaptadores concretos de gateway mantêm seus sufixos próprios. | Qualquer const/função: comentar |
-| `react-usage.rule.ts` | Em `.tsx` de `src/`: lógica aritmética em variável de corpo de componente ou `useEffect` com corpo que não seja uma única chamada de função. | Exigir mover para use case/helper |
+| `react-usage.rule.ts` | Em `.tsx` de `src/`: lógica aritmética em variável de corpo de componente ou `useEffect` com corpo que não seja uma única chamada de função. A regra desta skill também se aplica a `useCallback`, conforme a seção de delegação de lógica. | Exigir mover para use case/helper |
 | `run-react-usage.js` | Runner standalone para `react-usage.rule.ts`. | Aplicar no diff também |
 
 As regras standalone executadas por `run-react-usage.js` percorrem o repositório, não apenas o diff. Reporte violações fora do diff como dívida preexistente ou bloqueio do runner, sem classificá-las como finding introduzido pela alteração revisada.
@@ -170,6 +170,15 @@ import { CreateCropUseCase } from '@core/modules/crop/application/create.use.cas
 - Use case com `try/catch` engolindo erro.
 - Modal ou notification global instanciado em vários lugares.
 - Imports circulares.
+
+## Delegação de lógica em useEffect e useCallback
+
+- Verificar obrigatoriamente callbacks novos ou alterados de `useEffect` e `useCallback`, inclusive em hooks customizados. Devem apenas orquestrar chamadas a funções nomeadas, preferencialmente uma única chamada, com passagem de argumentos e retorno quando necessário.
+- Registrar finding quando o diff introduzir ou agravar lógica inline: condicionais, loops, cálculos, transformações, validações, tratamento de erros ou fluxos assíncronos com múltiplas etapas. Exigir extração para função nomeada (apresentação simples), hook customizado (estado e ciclo de vida) ou caso de uso em `@core/application` (regras de negócio, parsing, normalização e validação de domínio/contrato), acessado via injeção existente. Não aceitar apenas mover regra de negócio para outro helper ou hook.
+- Exigir que hooks customizados sejam chamados no nível superior de componentes ou outros hooks, nunca dentro de callbacks de efeitos ou memoização. Verificar também os callbacks internos dos hooks extraídos.
+- Validar dependências completas e granulares, identidade de funções, closures, retorno, tratamento assíncrono, cleanup, cancelamento e concorrência. Não aceitar supressão de `exhaustive-deps` ou referências usadas para ocultar dependências. Não exigir extração artificial do mínimo indispensável à integração com o ciclo de vida quando isso comprometer a correção; não exigir memoização desnecessária.
+- Exigir specs individuais dos arquivos novos ou alterados conforme a política de testes, incluindo regressões de comportamento e ciclo de vida quando aplicáveis. Reportar dívida preexistente separadamente e restringir findings ao diff e comportamentos afetados.
+- Consultar a seção correspondente de [reactjs-development](../reactjs-development/SKILL.md) para exemplos e critérios de implementação.
 
 ## Estados transitórios e reatividade em React/Antd
 

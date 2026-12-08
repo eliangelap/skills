@@ -58,12 +58,47 @@ Leia [architecture.md](references/architecture.md) ao criar ou reorganizar módu
 - Não use `style={{...}}` em `.tsx`; concentre estilos em `styles.ts` ou `*.styles.ts` e referencie-os pelo objeto de estilo.
 - Use fonte reativa para valores de formulário que alteram a renderização, a validação ou o payload. Com Ant Design, prefira `Form.useWatch` a leituras imperativas de `form.getFieldValue()` ou `getFieldsValue()` durante o render.
 - Declare dependências granulares em `useMemo`, `useCallback` e `useEffect`; não dependa do objeto inteiro quando apenas campos específicos são usados.
-- Em efeitos, faça uma única chamada para uma função nomeada que encapsule o fluxo. Trate carregamento, vazio, erro e sucesso quando forem estados possíveis da tela.
+- Trate carregamento, vazio, erro e sucesso quando forem estados possíveis da tela. Siga a seção de delegação de lógica em `useEffect` e `useCallback`.
 - Não inicie buscas dependentes de catálogos, permissões ou opções assíncronas antes que esses dados estejam prontos. Evite estados de tela temporariamente incorretos.
 - Não deixe chamadas `Promise` sem `await`, `return`, `void` deliberado ou composição/tratamento equivalente. Nunca engula erros.
 - Em `catch`, omita a variável quando ela não for usada: prefira `catch { ... }`. Declare `catch (error)` somente quando ela for necessária, por exemplo, para preservar a causa, registrar contexto ou converter a exception.
 - Para retornos possivelmente nulos, avalie o contrato: use guarda explícita e estado/erro adequado quando a tela não puder prosseguir; use `?.` somente quando a ausência for realmente aceitável.
 - Ao criar ou alterar uma mensagem de erro ou aviso, confirme que seu texto descreve corretamente a condição que a acionou e o contexto da operação. A mensagem deve ser clara e útil para a pessoa usuária, compatível com o estado mostrado na tela e sem revelar detalhes técnicos, stack traces, PII ou segredos. Diferencie falha, validação, indisponibilidade e aviso não bloqueante conforme o comportamento real do fluxo.
+
+## Delegação de lógica em useEffect e useCallback
+
+- Mantenha os callbacks de `useEffect` e `useCallback` restritos à orquestração: preferencialmente, uma única chamada a uma função nomeada, com passagem de argumentos e retorno quando necessário. Não implemente neles condicionais, loops, cálculos, transformação de dados, validações, tratamento de erros ou fluxos assíncronos com múltiplas etapas.
+- Extraia a implementação para uma função nomeada fora do callback quando for lógica de apresentação simples; para um hook customizado quando envolver estado, ciclo de vida ou comportamento reativo reutilizável; e obrigatoriamente para um caso de uso em `@core/application` quando envolver regra de negócio, parsing, normalização ou validação de domínio/contrato, consumido pelo mecanismo de injeção do projeto. Não transfira regras de negócio para helpers ou hooks nem faça IO direto na apresentação.
+- Chame hooks customizados apenas no nível superior de componentes ou outros hooks, nunca dentro de callbacks de `useEffect` ou `useCallback`. A regra de delegação também vale para os efeitos e callbacks internos dos hooks customizados.
+- Preserve dependências reativas completas e granulares, identidade estável quando necessária, argumentos atuais, retorno e semântica assíncrona. Não suprima `exhaustive-deps`, não use referências apenas para esconder dependências e não crie ciclos de memoização. Preserve cleanup, cancelamento e proteção contra respostas obsoletas; admita o mínimo de código de integração indispensável ao ciclo de vida do React quando a extração comprometer a correção.
+- Não declare o callback de `useEffect` como `async`; delegue a execução assíncrona com tratamento explícito de falhas. Retorne a função de cleanup quando aplicável. Não introduza `useEffect` ou `useCallback` desnecessários apenas para cumprir esta regra.
+- Preserve TDD e os specs individuais obrigatórios dos arquivos novos ou alterados; teste as funções, hooks e casos de uso extraídos, além do comportamento observável, dependências, erros e cleanup quando pertinentes.
+
+Exemplo incorreto:
+
+```tsx
+const handleChange = useCallback((value: string) => {
+  if (value.trim() === '') {
+    setMessage('Informe um valor');
+  } else {
+    setMessage('');
+  }
+}, []);
+```
+
+Exemplo correto (comportamento de apresentação, sem regra de negócio):
+
+```tsx
+const getMessage = (value: string) =>
+  value.trim() === '' ? 'Informe um valor' : '';
+
+const handleChange = useCallback(
+  (value: string) => setMessage(getMessage(value)),
+  [],
+);
+```
+
+Se a identidade estável do callback for necessária, estabilize a função delegada de forma apropriada (por exemplo, extraindo a função pura para fora do componente e passando as dependências explicitamente), sem introduzir memoizações em cadeia. Para efeitos, prefira `useEffect(() => synchronize(), [synchronize])` quando a função de sincronização tiver identidade estável e retornar apenas cleanup ou nada.
 
 ## Segurança e configuração
 
