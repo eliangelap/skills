@@ -66,6 +66,15 @@ Localize a skill instalada pelo nome `design-patterns` (no layout deste reposit�
 - Nunca faça múltiplas declarações de `import` para o mesmo arquivo. Agrupe todos os símbolos necessários em uma única declaração, usando `type` nos especificadores quando aplicável.
 - Ao consumir o retorno de uma função que possa ser `null` ou `undefined`, proteja o acesso às propriedades, métodos ou índices com optional chaining (`resultado?.propriedade`). Antes de adotá-lo, avalie o contrato do fluxo: quando a ausência do objeto impedir a continuação correta da lógica, faça uma guarda explícita e encerre o fluxo com a exception de domínio/projeto apropriada, em vez de propagar `undefined` silenciosamente.
 
+## Separação obrigatória da documentação dos controllers
+
+- Mantenha a documentação do contrato Swagger/OpenAPI em arquivo separado no mesmo diretório do controller, preferencialmente `documentation.ts` ou `<nome>.documentation.ts`, conforme a convenção existente.
+- Não declare no controller schemas inline, propriedades aninhadas, campos obrigatórios, descrições de operações ou definições de respostas e erros em `@ApiOperation`, `@ApiResponse` ou equivalentes. Aplique decorators compostos ou referencie definições importadas do arquivo de documentação.
+- São válidos `@ProcessingDocumentation.publish()` e `@Decorator.documentation(Docs.findUnitStructures.summary, Docs.findUnitStructures.description, Docs.findUnitStructures.responses)`. Preserve o padrão existente, sem criar abstrações redundantes.
+- Permita decorators simples como `@ApiConsumes('application/json')` e `@ApiBody({ type: UnitStructureQueryEntity })`, desde que não contenham schemas inline. DTOs e interfaces continuam nos arquivos de domínio conforme as convenções de nomenclatura.
+- Preserve rotas, status HTTP, autenticação, filtros, pipes, validação e comportamento do endpoint. A documentação deve refletir fielmente requests, respostas e erros reais.
+- Crie um spec correspondente ao arquivo de documentação, conforme a localização adotada pelo projeto. Valide metadados Swagger/OpenAPI observáveis (schemas, status, campos obrigatórios e erros aplicáveis), seguindo TDD, sem testes vazios.
+
 ## Encerramento
 
 Revise o diff para confirmar limites de camada, cobertura de fluxos de sucesso/erro e alterações de configuração. Documente no resultado os comandos executados e os que não puderam ser executados.
