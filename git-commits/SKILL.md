@@ -82,16 +82,9 @@ Use esta skill quando a tarefa envolver preparar, revisar, sugerir ou criar comm
 - Antes de qualquer outra etapa do fluxo de commit, identifique a raiz do repositório com `git rev-parse --show-toplevel` e a branch atual com `git branch --show-current`.
 - Aplique exceções à proteção de branches somente quando explicitamente autorizadas nas instruções locais do repositório. Uma instrução local pode autorizar commit e push em uma branch protegida apenas para um repositório ou contexto específico; respeite exatamente esse escopo e não transforme a exceção em autorização geral para outros repositórios.
 - Na ausência de exceção autorizada, se a branch atual for `main`, `master` ou `develop`, avise a usuária que se trata de uma branch protegida e não prossiga com nenhuma ação de commit, stage, release ou alteração de versão. Oriente-a a usar uma branch apropriada para a alteração.
-- Antes de qualquer commit, pergunte obrigatoriamente: `Deseja alterar a versão antes do commit?`
-  1. Não
-  2. Alterar Patch
-  3. Alterar Minor
-  4. Alterar Major
-- Execute a release escolhida antes de preparar o commit: Patch com `yarn release:hotfix`, Minor com `yarn release:minor` e Major com `yarn release:major`.
-- Em projetos Node.js ou React, verifique se existe um arquivo `VERSION` na raiz do projeto. Se existir, seu conteúdo deve ser exatamente a versão de `package.json` (incluindo a atualização gerada pela release).
-- Antes do commit, compare `VERSION` com o campo `version` de `package.json` quando ambos existirem. Corrija `VERSION` se houver divergência e inclua a correção no mesmo commit.
-- Ao realizar uma alteração de versão, atualize também `VERSION` para receber exatamente a nova versão de `package.json` e inclua ambos os arquivos no commit.
-- Se a usuária escolher `Não`, após essa verificação de consistência siga com a revisão, stage e commit. Se escolher uma alteração de versão, revise novamente o estado do repositório e inclua no commit as alterações de versão pertinentes, inclusive `VERSION` quando existir.
+- Altere a versão ou execute uma release somente quando a pessoa usuária solicitar explicitamente. Não pergunte sobre alteração de versão como etapa obrigatória do commit.
+- Quando houver solicitação explícita de release, siga os comandos e as convenções do repositório; se o tipo de alteração de versão for necessário e não estiver claro, peça essa informação. Revise e inclua no commit os arquivos de versão pertinentes.
+- Em projetos Node.js ou React que tenham `VERSION` e `package.json`, verifique se as versões coincidem. Se houver divergência, informe-a; não altere arquivos de versão sem solicitação explícita. Quando uma alteração de versão for solicitada, mantenha `VERSION` consistente com `package.json`.
 - Antes de criar o commit, confira se a mensagem segue exatamente o padrão esperado pelo repositório para evitar falha em hooks como `commit-msg`.
 - Se estiver usando `yarn commit` ou ferramenta equivalente, preencha o tipo e o escopo conforme a convenção vigente no projeto.
 - Se houver contexto importante, preencha também o corpo da mensagem com uma descrição detalhada.
