@@ -24,6 +24,7 @@
     "./nodejs-development/",
     "./reactjs-development/",
     "./tls-communication/",
+    "./uniface-orm/",
     "./unit-testing/"
   ],
   "interface": {
