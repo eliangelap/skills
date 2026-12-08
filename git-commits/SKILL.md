@@ -7,6 +7,12 @@ description: Regras de preparação e formatação de commits para qualquer repo
 
 Use esta skill quando a tarefa envolver preparar, revisar, sugerir ou criar commits em qualquer repositório Git.
 
+## Execução de operações Git
+
+- Execute toda operação Git fora do sandbox, usando o mecanismo de execução escalada disponível no ambiente. Isso inclui consultas somente de leitura (`git status`, `git diff`, `git log`, `git branch`, `git remote` e `git rev-parse`) e operações que alteram o repositório (`git add`, `git commit`, `git push`, entre outras).
+- Não execute comandos Git dentro do sandbox, mesmo quando forem somente de leitura.
+- Se o ambiente não oferecer execução fora do sandbox ou a autorização escalada for negada, não tente contornar a restrição executando Git dentro do sandbox; explique o bloqueio e prossiga apenas com etapas que não dependam de Git.
+
 ## Comportamento Esperado
 
 - Quando a usuária pedir para `criar o commit`, `fazer o commit`, `commitar` ou equivalente, a ação padrão deve ser executar o fluxo completo de commit, e não apenas sugerir a mensagem.
