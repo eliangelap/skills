@@ -13,7 +13,7 @@ Fluxo esperado: adaptador HTTP ou worker → caso de uso → contrato de gateway
 
 ## Novo módulo de domínio
 
-Use como molde um módulo existente, preferencialmente `modality`. Organize somente as pastas necessárias:
+Use como molde um módulo equivalente no projeto-alvo, sem pressupor seu nome ou caminho. Organize somente as pastas necessárias:
 
 ```text
 src/@core/modules/<modulo>/

@@ -1,20 +1,20 @@
 **Guia TDD completo: criando um módulo em `src/@core`**
 
-Este roteiro reproduz exatamente como um desenvolvedor deve construir um módulo seguindo os padrões existentes (ex.: `modality`, `unit`). Cada etapa possui o que escrever primeiro (teste), os imports esperados e o código mínimo para fazê-lo passar. Não pule etapas.
+Este roteiro mostra como construir um módulo seguindo as convenções do projeto-alvo. Os caminhos com `example` são fictícios; localize um módulo equivalente antes de aplicar o roteiro. Cada etapa possui o que escrever primeiro (teste), os imports esperados e o código mínimo para fazê-lo passar. Não pule etapas.
 
 ---
 
 ### 0. Diagnóstico inicial
-1. **Estudar um módulo pronto**: navegue por `src/@core/modules/modality` para entender a convenção.
+1. **Estudar um módulo pronto**: localize um módulo equivalente no projeto-alvo para entender a convenção. Adapte o caminho ilustrativo abaixo antes de executar.
    ```bash
-   tree -I '__*|mock' src/@core/modules/modality
+   tree -I '__*|mock' src/@core/modules/example
    ```
 2. Verifique os pontos-chave já existentes:
-   - Entidade TypeORM (`src/@core/modules/modality/domain/entity/modality.entity.ts:1`).
-   - Interface do gateway (`src/@core/modules/modality/domain/gateway/modality.gateway.ts:1`).
-   - Caso de uso (`src/@core/modules/modality/application/get.use.case.ts:1`).
-   - Registry Inversify (`src/@core/modules/modality/infra/modality.container.registry.ts:1`).
-   - Testes de aplicação (`src/@core/modules/modality/application/__test__/get.use.case.spec.ts:1`).
+   - Entidade TypeORM (`src/@core/modules/example/domain/entity/example.entity.ts`).
+   - Interface do gateway (`src/@core/modules/example/domain/gateway/example.gateway.ts`).
+   - Caso de uso (`src/@core/modules/example/application/get.use.case.ts`).
+   - Registry Inversify (`src/@core/modules/example/infra/example.container.registry.ts`).
+   - Testes de aplicação (`src/@core/modules/example/application/__test__/get.use.case.spec.ts`).
 3. Tenha claras as operações do novo domínio (CRUD, sincronia, etc.).
 
 ---
@@ -88,12 +88,12 @@ src/@core/modules/<modulo>/
    }
    ```
 4. Rodar novamente `yarn test <modulo>.entity.spec.ts` até passar.
-5. **Value objects** (se necessários): escreva teste semelhante em `value-object/__test__`, depois implemente em `value-object/<vo>.ts` seguindo `src/@core/modules/document/domain/value-object`.
+5. **Value objects** (se necessários): escreva teste semelhante em `value-object/__test__`, depois implemente em `value-object/<vo>.ts` seguindo `src/@core/modules/example/domain/value-object`.
 
 ---
 
 ### 3. Contratos e DTOs
-1. **Escreva testes de validação** para DTOs em `domain/__test__/<modulo>.entities.spec.ts` usando `class-validator` para espelhar `src/@core/modules/modality/domain/entity/modality.entities.ts:1`.
+1. **Escreva testes de validação** para DTOs em `domain/__test__/<modulo>.entities.spec.ts` usando `class-validator` para espelhar `src/@core/modules/example/domain/entity/example.entities.ts`.
    ```ts
    import { validate } from 'class-validator';
    import { TCreate } from '../entity/<modulo>.entities';
@@ -106,7 +106,7 @@ src/@core/modules/<modulo>/
    });
    ```
 2. Rode o teste (falha). `yarn test <modulo>.entities.spec.ts`.
-3. **Implemente DTOs** em `domain/entity/<modulo>.entities.ts`, copiando o padrão de imports presentes em `modality.entities.ts`:
+3. **Implemente DTOs** em `domain/entity/<modulo>.entities.ts`, copiando o padrão de imports presentes em `example.entities.ts`:
    ```ts
    import { ApiProperty } from '@nestjs/swagger';
    import { IsNotEmpty, IsString, MinLength, MaxLength } from 'class-validator';
@@ -126,7 +126,7 @@ src/@core/modules/<modulo>/
 
 ### 4. Interface do gateway
 1. **Crie o teste que usa o gateway** antes da implementação no passo seguinte (caso de uso). Aproveite para definir o contrato no spec.
-2. **Escreva a interface** em `domain/<modulo>.gateway.ts`, imitando `src/@core/modules/modality/domain/modality.gateway.ts:1`:
+2. **Escreva a interface** em `domain/<modulo>.gateway.ts`, imitando `src/@core/modules/example/domain/example.gateway.ts`:
    ```ts
    import { <Modulo> } from '../entity/<modulo>.entity';
    import * as BaseEntities from '@core/modules/common/entity/base.entities';
@@ -143,7 +143,7 @@ src/@core/modules/<modulo>/
 
 ### 4.1 Interface do gateway que estão no diretório em domain
 1. **Crie o teste que usa o gateway** antes da implementação no passo seguinte (caso de uso). Aproveite para definir o contrato no spec.
-2. **Escreva a interface** em `domain/<modulo>.gateway.ts`, imitando `src/@core/modules/modality/domain/modality.gateway.ts:1`:
+2. **Escreva a interface** em `domain/<modulo>.gateway.ts`, imitando `src/@core/modules/example/domain/example.gateway.ts`:
    ```ts
    import { <Modulo> } from '../entity/<modulo>.entity';
    import * as BaseEntities from '@core/modules/common/entity/base.entities';
@@ -159,7 +159,7 @@ src/@core/modules/<modulo>/
 ---
 
 ### 5. TDD dos casos de uso (`application`)
-1. **Escreva o teste do primeiro caso de uso** em `application/__test__/get.use.case.spec.ts`, seguindo `src/@core/modules/modality/application/__test__/get.use.case.spec.ts:1`:
+1. **Escreva o teste do primeiro caso de uso** em `application/__test__/get.use.case.spec.ts`, seguindo `src/@core/modules/example/application/__test__/get.use.case.spec.ts`:
    ```ts
    import { GetUseCase } from '../get.use.case';
    import { <Modulo>Gateway } from '../../domain/gateway/<modulo>.gateway';
@@ -200,12 +200,12 @@ src/@core/modules/<modulo>/
    }
    ```
 5. Rode novamente `yarn test get.use.case.spec.ts` até passar.
-6. Repita o ciclo TDD para outros casos (`create`, `update`, `pagination`). Use os specs existentes como modelo, por exemplo `src/@core/modules/modality/application/__test__/create.use.case.spec.ts:1`.
+6. Repita o ciclo TDD para outros casos (`create`, `update`, `pagination`). Use os specs existentes como modelo, por exemplo `src/@core/modules/example/application/__test__/create.use.case.spec.ts`.
 
 ---
 
 ### 6. Gateway concreto com TDD (`infra`)
-1. **Escreva o teste do gateway** em `infra/__test__/<modulo>.db.gateway.spec.ts` usando `jest` e mocks de `DataSource`, seguindo `src/@core/modules/storage/infra/__test__/storage.fs.gateway.spec.ts` ou `modality`:
+1. **Escreva o teste do gateway** em `infra/__test__/<modulo>.db.gateway.spec.ts` usando `jest` e mocks de `DataSource`, seguindo `src/@core/modules/example/infra/__test__/example.db.gateway.spec.ts`:
    ```ts
    import { DataSource } from 'typeorm';
    import { <Modulo>DbGateway } from '../<modulo>.db.gateway';
@@ -224,7 +224,7 @@ src/@core/modules/<modulo>/
    });
    ```
 2. Rode o teste (falha): `yarn test <modulo>.db.gateway.spec.ts`.
-3. **Implemente o gateway** em `infra/<modulo>.db.gateway.ts` com imports reais iguais aos de `src/@core/modules/modality/infra/modality.db.gateway.ts:1`:
+3. **Implemente o gateway** em `infra/<modulo>.db.gateway.ts` com imports reais iguais aos de `src/@core/modules/example/infra/example.db.gateway.ts`:
    ```ts
    import { DataSource } from 'typeorm';
    import { <Modulo>Gateway } from '../domain/gateway/<modulo>.gateway';
@@ -262,7 +262,7 @@ src/@core/modules/<modulo>/
    });
    ```
 2. Rodar o teste (falha). `yarn test <modulo>.container.registry.spec.ts`.
-3. **Implementar o registry** em `infra/<modulo>.container.registry.ts`, copiando o padrão de `src/@core/modules/modality/infra/modality.container.registry.ts:1`:
+3. **Implementar o registry** em `infra/<modulo>.container.registry.ts`, copiando o padrão de `src/@core/modules/example/infra/example.container.registry.ts`:
    ```ts
    import 'reflect-metadata';
    import { Container } from 'inversify';
@@ -295,7 +295,7 @@ src/@core/modules/<modulo>/
 ---
 
 ### 8. Integrar com `@server` (se houver endpoints)
-1. **Escreva o teste do controller** em `src/@server/modules/<modulo>/__test__/<modulo>.controller.spec.ts` usando `@nestjs/testing`, como em `src/@server/modules/modality/__test__/modality.controller.spec.ts`.
+1. **Escreva o teste do controller** em `src/@server/modules/<modulo>/__test__/<modulo>.controller.spec.ts` usando `@nestjs/testing`, como em `src/@server/modules/example/__test__/example.controller.spec.ts`.
    ```ts
    import { Test } from '@nestjs/testing';
    import { ModuloController } from '../<modulo>.controller';
@@ -334,26 +334,26 @@ src/@core/modules/<modulo>/
      @Module({ controllers: [ModuloController] })
      export class ModuloModule {}
      ```
-4. Adicionar `ModuloModule` em `AppModule` (exemplo em `src/app.module.ts:25`).
+4. Adicionar `ModuloModule` em `AppModule` (exemplo em `src/app.module.ts`).
 5. Rodar `yarn test` no spec do controller até verde.
 
 ---
 
 ### 9. Workers / Orquestrador (se aplicável)
-1. Escreva testes para producers/consumers baseados em `src/@worker/modules/modality`.
+1. Escreva testes para producers/consumers baseados em `src/@worker/modules/example`.
 2. Implementar classes herdando `BaseProducer`/`BaseConsumer` e validar com testes.
-3. Atualizar `src/@worker/worker.module.ts:1` com novos providers e exports.
+3. Atualizar `src/@worker/worker.module.ts` com novos providers e exports.
 
 ---
 
 ### 10. Subscribers e inicialização
-1. Se for necessário disparar eventos do TypeORM, crie teste para subscriber em `infra/__test__/<modulo>.subscriber.spec.ts`, similar a `src/@core/modules/modality/infra/modality.subscriber.ts:1`.
-2. Registrar o subscriber no `DatabaseService` (`src/database/database.service.ts:29`) adicionando instância ao array `db.subscribers`.
+1. Se for necessário disparar eventos do TypeORM, crie teste para subscriber em `infra/__test__/<modulo>.subscriber.spec.ts`, similar a `src/@core/modules/example/infra/example.subscriber.ts`.
+2. Registre o subscriber pelo mecanismo de configuração do TypeORM adotado no projeto-alvo.
 
 ---
 
 ### 11. Documentação e observabilidade
-1. Adicionar documentação Swagger em `@server/modules/<modulo>/documentation.ts` (veja `src/@server/modules/modality/documentation.ts`).
+1. Adicionar documentação Swagger em `@server/modules/<modulo>/documentation.ts` (veja `src/@server/modules/example/documentation.ts`).
 2. Criar decorator config se necessário (`@server/config/documentation.decorator.ts`).
 3. Atualizar `arquitetura/detalhes.md` com um resumo do novo módulo.
 
@@ -367,11 +367,11 @@ src/@core/modules/<modulo>/
    yarn test:e2e
    ```
 2. Subir aplicação (`yarn start:dev`) e validar rota manualmente.
-3. Se usar seeds/queues, rodar `yarn seed:run` e observar logs de `DatabaseService` (`src/database/database.service.ts:10`).
+3. Se usar seeds/queues, rodar `yarn seed:run` e consultar os logs de inicialização do banco de teste sem expor valores sensíveis.
 
 Checklist final:
 - [ ] Todos os testes de domínio, aplicação, infra e server escritos antes do código produtivo.
-- [ ] Entidade, DTOs e gateway alinhados com padrões (`modality` como referência).
+- [ ] Entidade, DTOs e gateway alinhados com padrões (módulo equivalente como referência).
 - [ ] Registry expõe casos de uso via objeto `export const <modulo>`.
 - [ ] Controller/worker usam apenas casos de uso resolvidos pelo registry.
 - [ ] Documentação e subscribers atualizados.

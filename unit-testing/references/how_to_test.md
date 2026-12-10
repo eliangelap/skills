@@ -1,6 +1,6 @@
 **Passo a passo de testes unitários por camada**
 
-Este guia explica, em ordem de execução, como um desenvolvedor deve criar testes unitários para cada artefato do módulo `@core`. Use os módulos existentes (ex.: `modality`) como referência para imports e estilo.
+Este guia explica, em ordem de execução, como um desenvolvedor deve criar testes unitários para cada artefato do módulo `@core`. Use um módulo equivalente do projeto-alvo como referência para imports e estilo. Os caminhos com `example` são fictícios e devem ser adaptados à estrutura local.
 
 ---
 
@@ -21,7 +21,7 @@ Este guia explica, em ordem de execução, como um desenvolvedor deve criar test
    });
    ```
 2. **Rodar** `yarn test src/@core/modules/<modulo>/domain/__test__/<modulo>.entity.spec.ts` (falha prevista).
-3. **Implementar a entidade** com imports TypeORM conforme `src/@core/modules/modality/domain/entity/modality.entity.ts:1`.
+3. **Implementar a entidade** com imports TypeORM conforme `src/@core/modules/example/domain/entity/example.entity.ts`.
 4. Reexecutar o teste até passar.
 
 ---
@@ -42,7 +42,7 @@ Este guia explica, em ordem de execução, como um desenvolvedor deve criar test
    });
    ```
 2. Rodar `yarn test <modulo>.entities.spec.ts` (falha).
-3. **Implementar DTO** replicando imports de `src/@core/modules/modality/domain/entity/modality.entities.ts:1`.
+3. **Implementar DTO** replicando imports de `src/@core/modules/example/domain/entity/example.entities.ts`.
 4. Reexecutar testes.
 
 ---
@@ -63,7 +63,7 @@ Este guia explica, em ordem de execução, como um desenvolvedor deve criar test
 ---
 
 ### 4. Casos de Uso (`application/*.use.case.ts`)
-1. **Escreva teste** em `src/@core/modules/<modulo>/application/__test__/<acao>.use.case.spec.ts`, copiando estrutura de `src/@core/modules/modality/application/__test__/get.use.case.spec.ts:1`:
+1. **Escreva teste** em `src/@core/modules/<modulo>/application/__test__/<acao>.use.case.spec.ts`, copiando estrutura de `src/@core/modules/example/application/__test__/get.use.case.spec.ts`:
    ```ts
    import { GetUseCase } from '../get.use.case';
    import { <Modulo>Gateway } from '../../domain/gateway/<modulo>.gateway';
@@ -82,13 +82,13 @@ Este guia explica, em ordem de execução, como um desenvolvedor deve criar test
    });
    ```
 2. Rodar `yarn test src/@core/modules/<modulo>/application/__test__/<acao>.use.case.spec.ts` (falha).
-3. **Implementar o caso de uso** importando contratos via `@core/modules/common/entity/base.entities` assim como `src/@core/modules/modality/application/get.use.case.ts:1`.
+3. **Implementar o caso de uso** importando contratos via `@core/modules/common/entity/base.entities` assim como `src/@core/modules/example/application/get.use.case.ts`.
 4. Repetir para outros casos (`create`, `update`, etc.).
 
 ---
 
 ### 5. Gateways Concretos (`infra/<modulo>.db.gateway.ts` ou outros)
-1. **Testes** em `src/@core/modules/<modulo>/infra/__test__/<modulo>.db.gateway.spec.ts` seguindo `src/@core/modules/modality/infra/__test__/modality.db.gateway.spec.ts`:
+1. **Testes** em `src/@core/modules/<modulo>/infra/__test__/<modulo>.db.gateway.spec.ts` seguindo `src/@core/modules/example/infra/__test__/example.db.gateway.spec.ts`:
    ```ts
    import { DataSource } from 'typeorm';
    import { <Modulo>DbGateway } from '../<modulo>.db.gateway';
@@ -107,7 +107,7 @@ Este guia explica, em ordem de execução, como um desenvolvedor deve criar test
    });
    ```
 2. Comando: `yarn test src/@core/modules/<modulo>/infra/__test__/<modulo>.db.gateway.spec.ts`.
-3. **Implementar gateway** importando `DataSource`, `QueryRunner`, tipos de DTO como em `src/@core/modules/modality/infra/modality.db.gateway.ts:1`.
+3. **Implementar gateway** importando `DataSource`, `QueryRunner`, tipos de DTO como em `src/@core/modules/example/infra/example.db.gateway.ts`.
 4. Acrescentar testes para métodos `create`, `update`, `paginate` usando mocks de `repository.create`, `repository.save`, etc.
 
 ---
@@ -125,13 +125,13 @@ Este guia explica, em ordem de execução, como um desenvolvedor deve criar test
    });
    ```
 2. Rodar `yarn test .../<modulo>.container.registry.spec.ts` (falha até fazer binding).
-3. **Implementar** container copiando padrão de `src/@core/modules/modality/infra/modality.container.registry.ts:1`, garantindo `Symbol.for` únicos.
+3. **Implementar** container copiando padrão de `src/@core/modules/example/infra/example.container.registry.ts`, garantindo `Symbol.for` únicos.
 4. Reexecutar teste.
 
 ---
 
 ### 7. Controllers (`src/@server/modules/<modulo>`)
-1. **Teste unitário** em `src/@server/modules/<modulo>/__test__/<modulo>.controller.spec.ts` seguindo `src/@server/modules/modality/__test__/modality.controller.spec.ts`:
+1. **Teste unitário** em `src/@server/modules/<modulo>/__test__/<modulo>.controller.spec.ts` seguindo `src/@server/modules/example/__test__/example.controller.spec.ts`:
    ```ts
    import { Test } from '@nestjs/testing';
    import { ModuloController } from '../<modulo>.controller';

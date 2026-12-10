@@ -111,7 +111,7 @@ Como <persona>, quero <ação desejada>, para <objetivo ou benefício>.
 <recomendação estratégica ou técnica específica do tipo>
 ```
 
-Write a concise title beginning with the type, for example: `[Funcional] Permitir envio de relatório PDF no app AGROVET`.
+Write a concise title beginning with the type, for example: `[Funcional] Permitir envio de relatório PDF no aplicativo de exemplo`.
 
 For **Bug**, adapt the História sentence if necessary to make the failure, correction, and expected behavior unambiguous. For **Exploratória**, express the action as investigation and the benefit as a decision, recommendation, proof of concept, or uncertainty reduction. For **Habilitadora**, **Tarefa**, and **Débito Técnico**, use the standard sentence when it remains natural; otherwise prioritize a clear outcome over a forced persona.
 
