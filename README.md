@@ -12,84 +12,58 @@ Exemplos: `nodejs-development/`, `reactjs-development/`, `code-review-nodejs/`, 
 
 ## Sincronizar as skills com o Codex local
 
-O script `scripts/sync_codex_skills.sh` baixa a versão atual da branch `develop` por SSH e copia **cada skill completa** para `~/.agents/skills/`, o diretório global de skills do Codex. Ele atualiza as skills do repositório, remove arquivos obsoletos *dentro de cada skill sincronizada* e preserva quaisquer outras skills locais.
+O [script de sincronização](scripts/sync_codex_skills.sh) baixa a branch `develop` por SSH e copia cada skill completa para `~/.agents/skills/`. Remove arquivos obsoletos apenas dentro das skills gerenciadas e preserva outras skills locais.
 
-**Pré-requisitos:** Git, rsync, Bash e acesso SSH ao GitHub.
+**Pré-requisitos:** Git, rsync e Bash (Linux ou macOS), acesso SSH ao GitHub. Python 3 é necessário apenas para os testes.
 
-Execute diretamente, sem clonar o repositório:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/eliangelap/skills/develop/scripts/sync_codex_skills.sh | bash
-```
-
-Se já tiver um clone local:
+### Fluxo seguro recomendado
 
 ```bash
-git switch develop
-git pull --ff-only origin develop
-bash scripts/sync_codex_skills.sh
+bash scripts/sync_codex_skills.sh --dry-run
+bash scripts/sync_codex_skills.sh --backup
 ```
 
-Para personalizar a origem ou destino:
+| Opção | Comportamento |
+| --- | --- |
+| `--dry-run` | Lista alterações sem criar ou modificar o destino ou backups. |
+| `--backup` | Preserva arquivos substituídos ou excluídos. |
+| `--backup-dir CAMINHO` | Habilita backup em uma raiz personalizada, fora do destino. |
+| `--help` | Exibe a ajuda. |
+| Sem argumentos | Sincroniza sem backup, como antes. |
+
+A saída identifica a skill e os caminhos relativos alterados (`>f+++++++++` para arquivo novo, `>fc...` para conteúdo alterado, `*deleting` para exclusão; outros indicadores representam metadados ou tipos de arquivo). A comparação por checksum detecta conteúdo diferente mesmo com tamanho e data iguais. O horário de modificação do clone temporário não é replicado, evitando falsas alterações em execuções sucessivas. A simulação ainda baixa o repositório em um diretório temporário, removido ao final.
+
+### Backups
+
+Por padrão, ficam em `~/.agents/skills-backups/`, ou no caminho do destino com sufixo `-backups`, em subdiretórios exclusivos por execução. São incrementais: contêm versões anteriores dos arquivos substituídos ou excluídos, não uma cópia integral. Para recuperar um arquivo, copie-o do backup para a skill correspondente. Arquivos recém-criados não constam do backup; a restauração completa exigiria removê-los separadamente. Não há rollback automático, retenção automática ou garantia de atomicidade. Evite executar sincronizações simultâneas. Revise os caminhos antes de restaurar.
+
+### Personalização
 
 ```bash
 SKILLS_BRANCH=develop \
 CODEX_SKILLS_DIR="$HOME/.agents/skills" \
-bash scripts/sync_codex_skills.sh
+bash scripts/sync_codex_skills.sh --backup-dir "$HOME/skills-backups"
 ```
 
-> O script faz uma sincronização **sob demanda**, não contínua. Reexecute-o após alterações no GitHub. Para conferir o conteúdo antes da execução, abra [scripts/sync_codex_skills.sh](scripts/sync_codex_skills.sh) e utilize o comando com o clone local. O script não remove diretórios de skills que já não existem no repositório; esses devem ser removidos manualmente quando desejado.
+`SKILLS_REPO_URL` permite substituir a origem. O modo de simulação também funciona com `--backup`, sem criar o backup. Destinos de skills que sejam links simbólicos são rejeitados.
 
-### Script completo de sincronização
+Sem clone local, baixe o script, revise-o e execute:
 
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-# Sincroniza as skills da branch develop do GitHub com o Codex local.
-REPO_URL="${SKILLS_REPO_URL:-git@github.com:eliangelap/skills.git}"
-BRANCH="${SKILLS_BRANCH:-develop}"
-DESTINATION="${CODEX_SKILLS_DIR:-${HOME}/.agents/skills}"
-
-for command in git rsync mktemp; do
-  command -v "$command" >/dev/null 2>&1 || {
-    echo "Dependência ausente: $command" >&2
-    exit 1
-  }
-done
-
-TMP_DIR="$(mktemp -d)"
-trap 'rm -rf "$TMP_DIR"' EXIT
-
-echo "Baixando $REPO_URL (branch: $BRANCH)..."
-git clone --quiet --depth 1 --branch "$BRANCH" -- "$REPO_URL" "$TMP_DIR/repo"
-mkdir -p -- "$DESTINATION"
-
-count=0
-for skill_file in "$TMP_DIR"/repo/*/SKILL.md; do
-  [[ -f "$skill_file" && ! -L "$skill_file" ]] || continue
-  skill_dir="$(dirname "$skill_file")"
-  [[ ! -L "$skill_dir" ]] || continue
-  skill_name="$(basename "$skill_dir")"
-
-  # --delete remove arquivos obsoletos apenas da skill gerenciada,
-  # sem apagar outras skills locais que não existem neste repositório.
-  mkdir -p -- "$DESTINATION/$skill_name"
-  rsync -a --delete --exclude='.git/' -- "$skill_dir/" "$DESTINATION/$skill_name/"
-  echo "Atualizada: $skill_name"
-  count=$((count + 1))
-done
-
-if (( count == 0 )); then
-  echo "Nenhuma skill encontrada (diretórios com SKILL.md)." >&2
-  exit 1
-fi
-
-echo "Concluído: $count skills sincronizadas em $DESTINATION"
-echo "Inicie uma nova sessão do Codex para carregar as versões atualizadas."
+curl -fsSL https://raw.githubusercontent.com/eliangelap/skills/develop/scripts/sync_codex_skills.sh -o sync_codex_skills.sh
+bash sync_codex_skills.sh --dry-run
+bash sync_codex_skills.sh --backup
 ```
 
-Depois de sincronizar, inicie uma nova sessão do Codex para que as instruções atualizadas sejam carregadas.
+A sincronização é sob demanda. A branch pode mudar entre a simulação e a execução. Skills removidas do repositório não são apagadas localmente. Inicie uma nova sessão do Codex após sincronizar.
+
+### Testes automatizados
+
+```bash
+python3 -m unittest discover -s scripts -p 'test_sync_codex_skills.py' -v
+```
+
+Os testes utilizam repositórios Git locais e diretórios temporários, sem acessar o GitHub ou as skills instaladas.
 
 ## Publicar e validar novas skills no marketplace
 
@@ -118,7 +92,7 @@ A atualização do marketplace e a sincronização das pastas locais são opera�
 1. Criar ou atualizar a skill em sua pasta, incluindo `SKILL.md` e arquivos auxiliares.
 2. Validar o manifesto com `python3 scripts/sync_skills.py --check`.
 3. Fazer commit e push para `develop`.
-4. Atualizar o marketplace do Codex **ou** executar `bash scripts/sync_codex_skills.sh` na máquina de desenvolvimento.
+4. Atualizar o marketplace do Codex **ou** executar `bash scripts/sync_codex_skills.sh --dry-run` seguido de `bash scripts/sync_codex_skills.sh --backup` na máquina de desenvolvimento.
 5. Reiniciar a sessão do Codex para utilizar a versão atualizada.
 
 ## Referências
