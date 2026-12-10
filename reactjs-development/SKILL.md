@@ -10,11 +10,44 @@ Implemente a demanda aderindo à arquitetura e às convenções já presentes no
 ## Fluxo de trabalho
 
 1. Delimite o impacto: domínio, aplicação, infraestrutura, apresentação, rotas, configuração ou integração.
+   - Identifique se a demanda possui impacto visual ou na experiência da pessoa usuária.
+   - Quando houver esse impacto, aplique obrigatoriamente a seção de integração com Frontend Design antes de planejar ou implementar a interface.
 2. Em código pré-existente, antes de alterar lógica já existente, pergunte à usuária se essa lógica pode ser melhorada. Se ela autorizar, elabore antes da implementação um plano de alteração com objetivo, comportamento atual e proposto, camadas, casos de uso, contratos e testes afetados. Sem essa autorização, limite-se à mudança necessária e preserve a lógica existente fora do escopo.
 3. Identifique uma referência equivalente no projeto. Para um módulo novo, use a estrutura mais próxima em `src/@core/modules` e `src/@presentation/modules`.
 4. Preserve o fluxo `rota/página ou hook → mecanismo de injeção do projeto → caso de uso → contrato de gateway → adaptador HTTP`. Não instancie casos de uso em componentes e não faça IO diretamente em hooks ou componentes.
 5. Trabalhe em TDD: escreva ou ajuste o spec, confirme a falha, implemente o mínimo necessário e valide em verde. Para contratos exclusivamente tipados, confirme RED/GREEN na compilação. Todo arquivo de código de produção, em qualquer camada, deve possuir seu próprio `.spec.ts` ou `.spec.tsx`, inclusive interfaces, aliases, DTOs declarativos, enums, registries e `key.ts`; mantenha cada spec em `__test__/` dentro do diretório do arquivo testado, sem specs irmãos. Não crie specs para testes ou mocks exclusivos de teste. Ao tocar um módulo, inventarie seus arquivos e identifique lacunas; crie ou complete os specs dos arquivos novos, alterados e dos comportamentos afetados. Registre lacunas não introduzidas nem agravadas como dívida preexistente, sem dispensar a obrigação de cobertura. Não amplie o escopo sem autorização; se uma regra local exigir cobertura adicional, registre o bloqueio e solicite autorização, sem contornar a validação. Siga integralmente [testing.md](references/testing.md).
 6. Valide inicialmente no escopo alterado. Finalize com os comandos definidos pelo repositório — normalmente `yarn lint` e `yarn test` — e informe com clareza o que não pôde ser executado e por quê. Antes de qualquer commit, execute o comando de lint do projeto com correção automática (`yarn lint --fix` ou o equivalente definido pelo repositório) e revise as alterações produzidas antes do stage.
+
+## Integração com Frontend Design
+
+Consulte obrigatoriamente a skill `frontend-design` antes de planejar ou implementar demandas que possuam impacto visual ou na experiência da pessoa usuária, inclusive correções e refatorações que alterem a interface existente.
+
+Considere impacto visual:
+
+- Criação ou alteração de páginas, telas e componentes.
+- Formulários, filtros, tabelas, dashboards e modais.
+- Layouts, grids, espaçamentos e dimensões de controles.
+- Temas, tokens, tipografia, cores, ícones e estilos.
+- Responsividade, acessibilidade e navegação.
+- Estados visuais de carregamento, erro, vazio, sucesso e indisponibilidade.
+- Alterações de comportamento que afetem a interação ou a apresentação da interface.
+
+Localize a skill instalada pelo nome `frontend-design` (no layout deste repositório, [SKILL.md](../frontend-design/SKILL.md)). Leia seu SKILL.md e as referências pertinentes à demanda.
+
+Utilize a skill como fonte central dos critérios de composição visual, densidade, hierarquia, responsividade, acessibilidade e UX, sem reproduzir essas regras nesta skill.
+
+1. Inspecione o design system, os tokens, os componentes e as telas existentes antes de propor alterações.
+2. Aplique o planejamento visual proporcional ao escopo, conforme a skill `frontend-design`.
+3. Preserve o Ant Design e as convenções de estilos adotadas pelo projeto.
+4. Preserve integralmente a arquitetura, a separação de responsabilidades, a injeção de dependências, o TDD e os testes obrigatórios por arquivo.
+5. Valide a interface conforme os critérios aplicáveis da skill `frontend-design`, sem substituir testes funcionais por validações exclusivamente visuais.
+6. Informe as decisões visuais, as validações realizadas e as limitações encontradas.
+
+Não utilize decisões de design para justificar alterações em regras de negócio, contratos, arquitetura, dependências ou comportamentos fora do escopo autorizado.
+
+Para demandas exclusivamente técnicas, sem impacto visual ou de interação, dispense o carregamento da skill `frontend-design`.
+
+Se a skill estiver indisponível, informe explicitamente a limitação, preserve as convenções locais e não declare seus critérios como integralmente validados. Não instale nem baixe dependências automaticamente.
 
 ## Integração com Design Patterns
 
@@ -115,3 +148,5 @@ Se a identidade estável do callback for necessária, estabilize a função dele
 ## Encerramento
 
 Revise o diff para confirmar direção das dependências, ausência de React em `@core`, contratos entre camadas, estados transitórios e cobertura dos fluxos de sucesso e erro. Relate os comandos executados e quaisquer limitações do ambiente.
+
+Quando houver impacto visual, confirme a consulta à skill `frontend-design` e informe o resultado das validações visuais e de acessibilidade aplicáveis, distinguindo verificações executadas de verificações não realizadas.

@@ -65,8 +65,13 @@ Faça duas passagens: concepção e crítica, depois implementação.
 
 ## 6. Implementação e integração com outras skills
 
-- Em React, consulte a skill instalada reactjs-development e suas referências pertinentes; ela rege arquitetura, nomenclatura, TDD, testes e validações. Esta skill rege composição visual e UX.
-- Consulte design-patterns quando houver decisão estrutural, conforme as regras da skill técnica. Para revisão de código React, use code-review-reactjs quando aplicável.
+- Esta skill é a fonte central dos critérios de composição visual, densidade, responsividade, acessibilidade e experiência da pessoa usuária.
+- Utilize-a como complemento da skill técnica responsável pela demanda. A skill técnica rege arquitetura, nomenclatura, separação de responsabilidades, TDD, testes e validações.
+- Quando a demanda envolver implementação ou revisão de código, o fluxo principal deve ser conduzido pela skill técnica correspondente, que consultará esta skill quando houver impacto visual ou de interação.
+- Quando esta skill for utilizada diretamente para planejamento visual ou prototipação, não carregue outras skills técnicas desnecessariamente.
+- Não invoque novamente a skill técnica que originou a consulta, nem inicie carregamento recursivo de skills. Reutilize as instruções já carregadas no contexto da demanda.
+- Decisões estruturais e aplicação de design patterns devem seguir as orientações da skill técnica responsável.
+- Em caso de conflito, preserve as regras arquiteturais, os contratos, os testes obrigatórios e o design system do projeto. Informe conflitos que não possam ser resolvidos sem comprometer a usabilidade ou a acessibilidade.
 - Se alguma skill estiver indisponível, informe e respeite as convenções locais; não instale dependências automaticamente.
 - Reutilize componentes e tokens do design system (por exemplo Ant Design ou Material UI, se já adotados). Prefira configuração de tema e APIs públicas a sobrescritas frágeis de CSS.
 - Evite estilos globais conflitantes, especificidade excessiva, duplicação, valores mágicos e alterações em regras de negócio fora do escopo.

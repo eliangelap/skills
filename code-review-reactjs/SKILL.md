@@ -18,9 +18,46 @@ Fonte: README do projeto e `rules/*.rule.ts` do próprio projeto.
    - Para staged only, usar `git diff --cached`.
    - Para worktree, usar `git diff HEAD`.
 2. Ler os arquivos alterados e o contexto suficiente para entender impacto e dependências.
+   - Identificar mudanças com impacto visual ou na experiência da pessoa usuária.
+   - Quando identificadas, aplicar obrigatoriamente a seção de integração com Frontend Design.
 3. Revisar primeiro por bugs, regressões, riscos e ausência de testes.
 4. Responder em **Português do Brasil**.
 5. Restringir findings ao diff e aos comportamentos afetados; registrar separadamente dívidas preexistentes relevantes e bloqueios obrigatórios de validação. Identificar explicitamente o contexto não alterado.
+
+## Integração com Frontend Design
+
+Consulte obrigatoriamente a skill `frontend-design` quando o diff introduzir, alterar ou afetar interfaces visuais ou comportamentos de interação, mesmo quando a alteração não estiver diretamente em arquivos `.tsx` ou de estilos.
+
+Considere, entre outros, alterações em:
+
+- Páginas, componentes, formulários, filtros, tabelas, dashboards e modais.
+- Layouts, grids, dimensões, espaçamentos e temas.
+- Tokens e componentes do design system.
+- Responsividade, acessibilidade e navegação.
+- Estados visuais e comportamentos de interação.
+- Hooks, configurações ou dados que afetem a renderização ou o comportamento da interface.
+
+Localize a skill instalada pelo nome `frontend-design` (no layout deste repositório, [SKILL.md](../frontend-design/SKILL.md)). Leia seu SKILL.md e as referências pertinentes ao impacto identificado.
+
+Utilize seus critérios como referência central da revisão visual, sem duplicá-los nesta skill.
+
+1. Compare as alterações com o design system, os componentes e os padrões visuais existentes.
+2. Avalie os critérios aplicáveis de composição, densidade, responsividade, acessibilidade e UX definidos pela skill `frontend-design`.
+3. Registre findings quando houver violação de regra obrigatória aplicável ou problema concreto introduzido ou agravado pelo diff.
+4. Informe arquivo, linha, evidência, impacto, severidade e alternativa de correção.
+5. Classifique preferências estéticas sem impacto demonstrável como sugestões, não como bloqueios.
+6. Preserve a prioridade de bugs, regressões, segurança, arquitetura e ausência de testes.
+7. Quando disponível, utilize navegador real, screenshots e ferramentas de acessibilidade como evidência complementar.
+
+Não declare que uma interface foi renderizada, testada visualmente ou validada quanto à acessibilidade quando houver apenas inspeção estática do código.
+
+Não exija redesign, troca de biblioteca, alteração de identidade visual ou refatorações fora do escopo. Separe problemas preexistentes dos findings introduzidos pelo diff.
+
+A consulta à skill `frontend-design` não substitui nenhuma validação técnica, teste obrigatório, Danger rule ou regra arquitetural desta skill.
+
+Para diffs sem impacto visual ou de interação, dispense o carregamento da skill.
+
+Se estiver indisponível, informe a limitação e identifique os critérios que não puderam ser verificados. Não instale nem baixe dependências automaticamente.
 
 ## Integração com Design Patterns
 
