@@ -35,7 +35,9 @@ A saída identifica a skill e os caminhos relativos alterados (`>f+++++++++` par
 
 ### Backups
 
-Por padrão, ficam em `~/.agents/skills-backups/`, ou no caminho do destino com sufixo `-backups`, em subdiretórios exclusivos por execução. São incrementais: contêm versões anteriores dos arquivos substituídos ou excluídos, não uma cópia integral. Para recuperar um arquivo, copie-o do backup para a skill correspondente. Arquivos recém-criados não constam do backup; a restauração completa exigiria removê-los separadamente. Não há rollback automático, retenção automática ou garantia de atomicidade. Evite executar sincronizações simultâneas. Revise os caminhos antes de restaurar.
+Por padrão, os backups ficam em `~/.agents/skills-backups/`, ou no caminho do destino com sufixo `-backups`, em subdiretórios exclusivos por execução. Com `--backup` ou `--backup-dir`, o script copia integralmente as pastas de destino já existentes e correspondentes a skills do repositório antes de iniciar a sincronização. Isso preserva arquivos que seriam sobrescritos ou excluídos, sem depender do modo de backup do rsync. Skills novas e skills que existem apenas no destino não entram na cópia. A cópia integral pode usar mais espaço do que o backup incremental anterior.
+
+Se alguma cópia falhar, a sincronização não começa. Um backup incompleto pode ficar na pasta indicada pelo erro; não o use como se fosse completo. Para recuperar um arquivo, copie-o do backup para a skill correspondente. Para voltar toda uma skill ao estado anterior, substitua a pasta atual pela cópia daquela execução depois de revisar os caminhos; mesclar as duas pastas não remove arquivos novos. Não há rollback automático, retenção automática ou garantia de atomicidade. Não edite as skills durante a operação e evite executar sincronizações simultâneas.
 
 ### Personalização
 
@@ -76,8 +78,8 @@ executa automaticamente os testes de integração do sincronizador local em:
 A execução ocorre em pushes para `develop`, pull requests direcionados
 a `develop` e também pode ser iniciada manualmente pela aba Actions do GitHub.
 
-Cada ambiente executa os oito testes de integração, incluindo simulação,
-backup, preservação de skills locais, checksum, idempotência,
+Cada ambiente executa os testes de integração, incluindo simulação,
+backup e falhas de cópia, preservação de skills locais, checksum, idempotência,
 validação de argumentos e proteção contra destinos inválidos.
 
 O workflow utiliza permissões somente de leitura, repositórios Git locais

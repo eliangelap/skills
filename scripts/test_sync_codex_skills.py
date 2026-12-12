@@ -34,8 +34,9 @@ class SyncTest(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content)
 
-    def run_sync(self, *args, ok=True):
+    def run_sync(self, *args, ok=True, env_overrides=None):
         env = dict(os.environ, SKILLS_REPO_URL=self.repo.as_uri(), SKILLS_BRANCH='develop', CODEX_SKILLS_DIR=str(self.dest))
+        env.update(env_overrides or {})
         result = subprocess.run(['bash', str(SCRIPT), *map(str, args)], env=env, text=True, capture_output=True)
         self.assertEqual(result.returncode == 0, ok, result.stdout + result.stderr)
         return result.stdout + result.stderr
@@ -62,14 +63,42 @@ class SyncTest(unittest.TestCase):
 
     def test_backup_and_preservation(self):
         self.seed()
+        self.write(self.dest / 'alpha/.local/notes.md', 'local notes')
         self.run_sync('--backup-dir', self.backups)
         run, = self.backups.iterdir()
         self.assertEqual((run / 'alpha/SKILL.md').read_text(), 'old')
         self.assertEqual((run / 'alpha/stale.md').read_text(), 'obsolete')
+        self.assertEqual((run / 'alpha/.local/notes.md').read_text(), 'local notes')
+        self.assertFalse((run / 'local').exists())
         self.assertEqual((self.dest / 'alpha/SKILL.md').read_text(), 'new')
         self.assertFalse((self.dest / 'alpha/stale.md').exists())
         self.assertEqual((self.dest / 'local/SKILL.md').read_text(), 'keep')
         self.assertIn('Sem alterações.', self.run_sync())
+
+    def test_backup_failure_aborts_before_any_sync(self):
+        self.seed()
+        self.write(self.repo / 'beta/SKILL.md', 'new beta')
+        self.commit()
+        self.write(self.dest / 'beta/SKILL.md', 'old beta')
+        wrapper = self.root / 'bin/cp'
+        self.write(wrapper, '''#!/bin/sh
+case "$2" in
+  */beta) exit 1 ;;
+esac
+exec /bin/cp "$@"
+''')
+        wrapper.chmod(0o755)
+
+        output = self.run_sync(
+            '--backup-dir', self.backups, ok=False,
+            env_overrides={'PATH': str(wrapper.parent) + os.pathsep + os.environ['PATH']},
+        )
+
+        self.assertIn('Falha ao copiar a skill beta', output)
+        self.assertEqual((self.dest / 'alpha/SKILL.md').read_text(), 'old')
+        self.assertEqual((self.dest / 'alpha/stale.md').read_text(), 'obsolete')
+        self.assertFalse((self.dest / 'alpha/new.md').exists())
+        self.assertEqual((self.dest / 'beta/SKILL.md').read_text(), 'old beta')
 
     def test_default_and_checksum(self):
         self.run_sync()

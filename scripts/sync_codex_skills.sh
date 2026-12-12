@@ -65,14 +65,24 @@ for skill_file in "$TMP_DIR"/repo/*/SKILL.md; do
 done
 (( found > 0 )) || fail 'Nenhuma skill encontrada (diretórios com SKILL.md).'
 
-backup_run=""
+if (( BACKUP && ! DRY_RUN )); then
+  command -v cp >/dev/null 2>&1 || fail 'Dependência ausente: cp'
+  mkdir -p -- "$BACKUP_ROOT"
+  backup_run="$(mktemp -d "$BACKUP_ROOT/$(date -u +%Y%m%dT%H%M%SZ).XXXXXX")"
+
+  # Copia todas as skills existentes antes de qualquer rsync --delete.
+  # O backup não depende do comportamento de exclusões do rsync instalado.
+  for skill_dir in "${skills[@]}"; do
+    skill_name="$(basename "$skill_dir")"
+    target="$DESTINATION/$skill_name"
+    [[ -d "$target" ]] || continue
+    cp -pPR "$target" "$backup_run/$skill_name" ||
+      fail "Falha ao copiar a skill $skill_name. Sincronização não iniciada. Backup incompleto: $backup_run"
+  done
+  echo "Backup: $backup_run"
+fi
 if (( ! DRY_RUN )); then
   mkdir -p -- "$DESTINATION"
-  if (( BACKUP )); then
-    mkdir -p -- "$BACKUP_ROOT"
-    backup_run="$(mktemp -d "$BACKUP_ROOT/$(date -u +%Y%m%dT%H%M%SZ).XXXXXX")"
-    echo "Backup: $backup_run"
-  fi
 fi
 count=0
 changed=0
@@ -89,9 +99,6 @@ for skill_dir in "${skills[@]}"; do
     fi
   else
     mkdir -p -- "$target"
-    if (( BACKUP )); then
-      args+=(--backup "--backup-dir=$backup_run/$skill_name")
-    fi
   fi
   echo "Skill: $skill_name"
   changes="$(rsync "${args[@]}" -- "$skill_dir/" "$target/")"
