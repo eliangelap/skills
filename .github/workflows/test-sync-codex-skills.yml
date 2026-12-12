@@ -1,0 +1,52 @@
+name: Test Codex skills synchronization
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Sync tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verify dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash --version
+          git --version
+          rsync --version
+          python3 --version
+
+      - name: Run synchronization tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          TEST_ROOT="$(mktemp -d "${RUNNER_TEMP}/codex-sync.XXXXXX")"
+          trap 'rm -rf -- "$TEST_ROOT"' EXIT
+          export TMPDIR="$TEST_ROOT"
+          export CODEX_SKILLS_DIR="$TEST_ROOT/skills"
+          export PYTHONDONTWRITEBYTECODE=1
+
+          python3 -m unittest discover \
+            -s scripts -p 'test_sync_codex_skills.py' -v

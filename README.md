@@ -65,6 +65,28 @@ python3 -m unittest discover -s scripts -p 'test_sync_codex_skills.py' -v
 
 Os testes utilizam repositórios Git locais e diretórios temporários, sem acessar o GitHub ou as skills instaladas.
 
+#### Integração contínua (CI)
+
+O workflow [Test Codex skills synchronization](.github/workflows/test-sync-codex-skills.yml)
+executa automaticamente os testes de integração do sincronizador local em:
+
+- Linux (`ubuntu-latest`);
+- macOS (`macos-latest`).
+
+A execução ocorre em pushes para `develop`, pull requests direcionados
+a `develop` e também pode ser iniciada manualmente pela aba Actions do GitHub.
+
+Cada ambiente executa os oito testes de integração, incluindo simulação,
+backup, preservação de skills locais, checksum, idempotência,
+validação de argumentos e proteção contra destinos inválidos.
+
+O workflow utiliza permissões somente de leitura, repositórios Git locais
+e diretórios temporários isolados, removidos ao final da execução.
+Não utiliza credenciais SSH para a sincronização, não instala skills no
+ambiente do usuário e não realiza commits ou pushes.
+
+Essa validação é independente da automação de sincronização do marketplace.
+
 ## Publicar e validar novas skills no marketplace
 
 Além da cópia local, o projeto oferece um manifesto de plugin Codex em `.codex-plugin/plugin.json` e um catálogo em `.agents/plugins/marketplace.json`. O script Python existente **não instala skills no computador**; ele atualiza apenas a lista de skills no manifesto do plugin.
@@ -91,9 +113,11 @@ A atualização do marketplace e a sincronização das pastas locais são opera�
 
 1. Criar ou atualizar a skill em sua pasta, incluindo `SKILL.md` e arquivos auxiliares.
 2. Validar o manifesto com `python3 scripts/sync_skills.py --check`.
-3. Fazer commit e push para `develop`.
-4. Atualizar o marketplace do Codex **ou** executar `bash scripts/sync_codex_skills.sh --dry-run` seguido de `bash scripts/sync_codex_skills.sh --backup` na máquina de desenvolvimento.
-5. Reiniciar a sessão do Codex para utilizar a versão atualizada.
+3. Executar os testes automatizados dos sincronizadores.
+4. Fazer commit e push para `develop`.
+5. Verificar o resultado da CI no Linux e no macOS.
+6. Atualizar o marketplace do Codex **ou** executar `bash scripts/sync_codex_skills.sh --dry-run` seguido de `bash scripts/sync_codex_skills.sh --backup` na máquina de desenvolvimento.
+7. Reiniciar a sessão do Codex para utilizar a versão atualizada.
 
 ## Referências
 
