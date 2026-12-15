@@ -17,6 +17,8 @@ Revise apenas o escopo solicitado — normalmente o diff atual, staged, uma bran
 
 ### Laravel idiomático e arquitetura
 
+- Trate ternários encadeados ou aninhados com múltiplas condições introduzidos ou agravados pelo diff como erro bloqueante e exija sua extração para uma estrutura independente, como `if`/`else`, `switch` ou função nomeada, preservando o comportamento. Ternário simples com apenas uma condição é permitido. Registre ocorrências preexistentes fora do diff separadamente, sem atribuí-las à alteração revisada.
+
 - Exija `FormRequest` dedicado para validação de entrada em controllers; reporte validação inline como inconformidade.
 - Mantenha controllers finos: regras de negócio, orquestrações complexas e fluxos extensos devem ser extraídos para Actions, Services ou casos de uso coerentes com a arquitetura do projeto.
 - Verifique PSR-12 e convenções Laravel somente quando a divergência prejudicar legibilidade, consistência ou manutenção.

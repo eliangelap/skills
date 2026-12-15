@@ -204,6 +204,8 @@ Exija testes de persistência alterada para entradas válidas e inválidas, cara
 
 ## Validar Anti-Patterns
 
+- Trate ternários encadeados ou aninhados com múltiplas condições introduzidos ou agravados pelo diff como erro bloqueante e exija sua extração para uma estrutura independente, como `if`/`else`, `switch` ou função nomeada, preservando o comportamento. Ternário simples com apenas uma condição é permitido. Registre ocorrências preexistentes fora do diff separadamente, sem atribuí-las à alteração revisada.
+
 Comentar quando encontrar:
 
 - Valores hardcoded no codigo de producao. Exigir que o valor seja recebido por parametro ou configurado por variavel de ambiente, conforme o contexto.

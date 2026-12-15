@@ -199,6 +199,8 @@ import { CreateCropUseCase } from '@core/modules/crop/application/create.use.cas
 
 ## Anti-patterns que deve vetar
 
+- Trate ternários encadeados ou aninhados com múltiplas condições introduzidos ou agravados pelo diff como erro bloqueante e exija sua extração para uma estrutura independente, como `if`/`else`, `switch` ou função nomeada, preservando o comportamento. Ternário simples com apenas uma condição é permitido. Registre ocorrências preexistentes fora do diff separadamente, sem atribuí-las à alteração revisada.
+
 - Hook customizado fazendo IO direto com `fetch` ou `axios`.
 - Componente com mais de uma responsabilidade.
 - Use case lendo `import.meta.env` direto.

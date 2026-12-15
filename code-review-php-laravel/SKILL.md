@@ -200,7 +200,7 @@ Comentar quando houver:
 
 ## Validar Anti-Patterns
 
-- Sinalizar ternários encadeados ou aninhados com múltiplas condições e recomendar uma decisão independente com `if`/`else`, `switch` ou função nomeada, preservando o comportamento. Ternário simples com apenas uma condição é permitido.
+- Trate ternários encadeados ou aninhados com múltiplas condições introduzidos ou agravados pelo diff como erro bloqueante e exija sua extração para uma estrutura independente, como `if`/`else`, `switch` ou função nomeada, preservando o comportamento. Ternário simples com apenas uma condição é permitido. Registre ocorrências preexistentes fora do diff separadamente, sem atribuí-las à alteração revisada.
 
 Comentar quando encontrar:
 
@@ -254,7 +254,7 @@ Aplicar estas regras ao código novo presente no diff:
 | 11 | Dados sensíveis protegidos; input validado; auth e autorização explícitas; sem debug em produção | Apontar credenciais, exposição e proteção ausente |
 | 12 | Não introduzir custo evitável em caminho quente | Sugerir batching, eager loading, cache, agregação ou reorganização com base no caso real |
 
-Não transformar preferências estilísticas em finding se Pint/PHPCS já cobrem o ponto e não houver efeito em corretude ou manutenção.
+Não transformar preferências estilísticas em finding se Pint/PHPCS já cobrem o ponto e não houver efeito em corretude ou manutenção, exceto a regra obrigatória de ternários encadeados ou aninhados acima.
 
 ## Validar Testes
 
