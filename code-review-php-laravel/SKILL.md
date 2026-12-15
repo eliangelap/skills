@@ -200,6 +200,8 @@ Comentar quando houver:
 
 ## Validar Anti-Patterns
 
+- Sinalizar ternários encadeados ou aninhados com múltiplas condições e recomendar uma decisão independente com `if`/`else`, `switch` ou função nomeada, preservando o comportamento. Ternário simples com apenas uma condição é permitido.
+
 Comentar quando encontrar:
 
 - Valores hardcoded de negócio ou infraestrutura em produção; usar configuração, enum/value object ou parâmetro conforme o contexto.

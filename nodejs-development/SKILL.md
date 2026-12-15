@@ -46,6 +46,8 @@ Localize a skill instalada pelo nome `design-patterns` (no layout deste reposit�
 
 ## Regras de implementação
 
+- Permita ternário simples com apenas uma condição. Não use ternários encadeados ou aninhados para múltiplas condições; extraia a decisão para uma estrutura independente, como `if`/`else`, `switch` ou função nomeada, preservando o comportamento.
+
 - Modele entidades, value objects, DTOs e contratos no domínio; use `class-validator` e Swagger conforme os pares existentes.
 - Use obrigatoriamente o sufixo `*.entities.ts` para DTOs (inclusive classes decoradas), enums e contratos de interfaces, exceto interfaces de gateway. Declare interfaces de gateway exclusivamente em `*.gateway.ts`, por exemplo, `order.gateway.ts`. Reserve `*.entity.ts` exclusivamente para entidades mapeadas no ORM, com uma entidade por arquivo. Não utilize `*.dto.ts`, `*.enum.ts`, `*.interface.ts` ou `*.contract.ts` para essas declarações. Os adaptadores concretos de gateway mantêm seus sufixos existentes, como `*.db.gateway.ts` e `*.http.gateway.ts`. Aplique a convenção a arquivos novos e alterados, atualizando imports e referências afetadas, sem renomeações em massa fora do escopo.
 - Declare cada entidade de ORM em seu próprio arquivo `*.entity.ts`; não agrupe entidades no mesmo arquivo. Por exemplo, `PESSOA` e `ENDERECO` devem ficar, respectivamente, em `people.entity.ts` e `address.entity.ts`.

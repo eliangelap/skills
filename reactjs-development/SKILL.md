@@ -86,6 +86,8 @@ Leia [architecture.md](references/architecture.md) ao criar ou reorganizar módu
 
 ## React, Ant Design e estado
 
+- Permita ternário simples com apenas uma condição. Não use ternários encadeados ou aninhados para múltiplas condições; extraia a decisão para uma estrutura independente, como `if`/`else`, `switch` ou função nomeada, preservando o comportamento.
+
 - Verifique as regras locais de `rules/` e seus executores antes de implementar. Quando aplicarem o padrão de componentes, arquivos `.tsx`/`.jsx` iniciam com letra minúscula; diretórios com `index.ts` ou `index.tsx` também. Componentes com estilo local usam pasta própria com `index.tsx` e `styles.ts` (ou `style.ts` quando aceito). O nome do componente exportado permanece em PascalCase.
 - Respeite os limites locais de tamanho: referência de 200 linhas por arquivo e 60 por função em `.ts`, `.js` e `.jsx`, ou 200 em `.tsx`, observando a configuração local. Divida responsabilidades quando necessário, sem alterar arquivos fora do escopo.
 - Não transfira lógica de domínio ou chamadas de use case para `@presentation/*.utils.ts`; mantenha a regra em `application` e consuma o registry no componente ou hook. Quando a regra local restringir downloads e normalização em `.tsx`, use a abstração de aplicação e integração prevista no projeto, sem introduzir APIs de navegador no core.

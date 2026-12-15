@@ -17,6 +17,8 @@ Implemente a demanda respeitando a arquitetura e as convenções verificáveis d
 
 ## Arquitetura e modelagem
 
+- Permita ternário simples com apenas uma condição. Não use ternários encadeados ou aninhados para múltiplas condições; extraia a decisão para uma estrutura independente, como `if`/`else`, `switch` ou função nomeada, preservando o comportamento.
+
 - Modele invariantes, entidades, value objects, regras e exceções de negócio no domínio. Use portas como interfaces de aplicação para persistência, mensageria e integrações; deixe os adaptadores implementarem essas portas.
 - Mantenha transações na borda da aplicação, normalmente no caso de uso ou serviço de aplicação. Não abra transações em controladores nem faça o domínio depender de `@Transactional`.
 - Separe DTOs de request/response das entidades de domínio e das entidades JPA. Converta nos adaptadores ou mapeadores explícitos; não exponha entidades JPA pela API.
