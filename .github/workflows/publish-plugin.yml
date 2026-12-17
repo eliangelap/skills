@@ -15,52 +15,53 @@ concurrency:
 jobs:
   package:
     if: github.ref == 'refs/heads/develop'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Validate skills and build ZIP
-        run: |
-          python -m pip install --only-binary=:all: PyYAML==6.0.3
-          python -m unittest discover -s scripts -p 'test_package_plugin.py' -v
-          python scripts/package_plugin.py dist/eliangelap-skills.zip "1.0.$GITHUB_RUN_NUMBER"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: chatgpt-plugin
-          path: dist/eliangelap-skills.zip
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 7
+    uses: ./.github/workflows/sync-marketplace-skills.yml
 
   release:
     needs: package
+    if: needs.package.outputs.version != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.package.outputs.revision }}
       - uses: actions/download-artifact@v4
         with:
           name: chatgpt-plugin
-      - name: Publish and verify release
+          path: dist
+      - name: Commit validated manifest and publish matching ZIP
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.package.outputs.version }}
         run: |
           set -euo pipefail
-          version="1.0.$GITHUB_RUN_NUMBER"
-          tag="plugin-v$version"
+          tag="plugin-v$VERSION"
           file=eliangelap-skills.zip
-          unzip -tq "$file"
-          if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" "$file" --target "$GITHUB_SHA" \
-              --title "Development Skills $version" \
-              --notes "Plugin para o ChatGPT Web gerado a partir de $GITHUB_SHA." --latest
+          manifest=.codex-plugin/plugin.json
+          unzip -tq "dist/$file"
+          test "$(jq -er .version dist/plugin.json)" = "$VERSION"
+          unzip -p "dist/$file" "$manifest" | jq -e --slurpfile src dist/plugin.json \
+            '.skills == "./skills/" and (del(.skills) == ($src[0] | del(.skills)))'
+          if [[ "$(git rev-parse HEAD)" != "$(gh api "repos/$GH_REPO/commits/develop" --jq .sha)" ]]; then
+            echo "A newer push will publish the latest develop."
+            exit 0
           fi
+          cp dist/plugin.json "$manifest"
+          if ! git diff --quiet -- "$manifest"; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- "$manifest"
+            git commit -m "chore(skills): 🔧 sincroniza o marketplace na versão $VERSION"
+            git push origin HEAD:develop
+          fi
+          revision=$(git rev-parse HEAD)
+          gh release create "$tag" "dist/$file" --target "$revision" \
+            --title "Development Skills $VERSION" \
+            --notes "Plugin para o ChatGPT Web gerado a partir de $revision." --latest
           gh release download "$tag" --pattern "$file" --dir verified
-          cmp "$file" "verified/$file"
+          cmp "dist/$file" "verified/$file"
           sha256sum "verified/$file"
           gh release view "$tag" --json url --jq .url

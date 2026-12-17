@@ -115,4 +115,6 @@ def build(root, output, version):
 
 
 if __name__ == "__main__":
-    build(Path(__file__).resolve().parents[1], Path(argv[1]), argv[2])
+    root = Path(__file__).resolve().parents[1]
+    version = json.loads((root / MANIFEST).read_text(encoding="utf-8"))["version"]
+    build(root, Path(argv[1]), version)

@@ -21,12 +21,20 @@ quando disponível. O upload no ChatGPT é manual. O ZIP de código-fonte gerado
 tem outra estrutura.
 
 A cada push em `develop`, o workflow [Publish ChatGPT plugin](.github/workflows/publish-plugin.yml)
-valida as skills, gera uma versão `1.0.<número da execução>` e publica uma GitHub Release.
+chama [Sync marketplace skills](.github/workflows/sync-marketplace-skills.yml) para sincronizar
+e testar o manifesto antes de empacotar. Mudanças nas skills, nos recursos do plugin, no manifesto
+ou no empacotador incrementam o patch da última tag estável `plugin-vX.Y.Z`.
+Uma versão superior já definida no manifesto é preservada. Sem mudanças nesses arquivos,
+a execução valida o pacote e termina sem criar uma versão.
+
+O job de publicação compara os metadados do ZIP e do manifesto, grava o manifesto na
+`develop` e cria a release no commit correspondente. A atualização do marketplace no
+desktop continua dependendo da sincronização do cliente.
 Também é possível executá-lo manualmente em **Actions**, selecionando `develop`.
 O job de publicação baixa o arquivo da release e compara os bytes com o pacote gerado.
 
-O empacotador descobre pastas de skills na raiz pelo arquivo `SKILL.md`, independentemente
-da ordem de execução do sincronizador do marketplace. O ZIP contém `.codex-plugin/plugin.json`
+O empacotador descobre pastas de skills na raiz pelo arquivo `SKILL.md`, após a
+sincronização do manifesto. O ZIP contém `.codex-plugin/plugin.json`
 e as skills em `skills/<nome>/`, com seus arquivos auxiliares. Revise todo o conteúdo dessas
 pastas antes do push. A validação bloqueia links simbólicos, arquivos ocultos e algumas
 extensões de chaves, mas não detecta todos os dados sensíveis.
@@ -36,7 +44,7 @@ Para testar localmente, em um ambiente virtual Python 3.12:
 ```bash
 python -m pip install PyYAML==6.0.3
 python -m unittest discover -s scripts -p 'test_package_plugin.py' -v
-python scripts/package_plugin.py dist/eliangelap-skills.zip 1.0.0
+python scripts/package_plugin.py dist/eliangelap-skills.zip
 ```
 
 ## Sincronizar as skills com o Codex local

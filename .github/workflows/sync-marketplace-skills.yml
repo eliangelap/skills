@@ -1,44 +1,56 @@
 name: Sync marketplace skills
 
 on:
-  push:
-    branches: [develop]
-  workflow_dispatch:
+  workflow_call:
+    outputs:
+      version:
+        value: ${{ jobs.package.outputs.version }}
+      revision:
+        value: ${{ jobs.package.outputs.revision }}
 
 permissions:
   contents: read
 
-concurrency:
-  group: marketplace-skills-develop
-  cancel-in-progress: false
-
 jobs:
-  sync:
-    if: github.ref == 'refs/heads/develop'
+  package:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    outputs:
+      version: ${{ steps.prepare.outputs.version }}
+      revision: ${{ steps.prepare.outputs.revision }}
     steps:
-      - name: Checkout latest develop
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           ref: develop
-      - name: Run synchronization tests
-        run: python3 -m unittest discover -s scripts -p 'test_sync_skills.py' -v
-      - name: Synchronize manifest
-        run: python3 scripts/sync_skills.py
-      - name: Validate manifest
-        run: python3 scripts/sync_skills.py --check
-      - name: Commit and push if changed
-        shell: bash
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test synchronization and packaging
+        run: |
+          python -m pip install --only-binary=:all: PyYAML==6.0.3
+          for suite in sync_skills prepare_release package_plugin; do
+            python -m unittest discover -s scripts -p "test_${suite}.py" -v
+          done
+      - name: Synchronize, version and validate
+        id: prepare
         run: |
           set -euo pipefail
-          if git diff --quiet -- .codex-plugin/plugin.json; then
-            echo "Marketplace manifest already up to date."
-            exit 0
+          python scripts/prepare_release.py
+          python scripts/sync_skills.py --check
+          version=$(cat release-version.txt)
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          python scripts/package_plugin.py dist/eliangelap-skills.zip
+          cp .codex-plugin/plugin.json dist/plugin.json
+          if [[ -z "$version" ]]; then
+            echo "No plugin changes since the latest release."
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- .codex-plugin/plugin.json
-          git commit -m "chore(skills): 🔧 sincroniza manifesto do marketplace"
-          git push origin HEAD:develop
+      - uses: actions/upload-artifact@v4
+        if: steps.prepare.outputs.version != ''
+        with:
+          name: chatgpt-plugin
+          path: dist/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
