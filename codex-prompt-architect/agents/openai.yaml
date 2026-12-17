@@ -1,3 +1,3 @@
 interface:
-  display_name: "Codex Prompt Architect"
-  short_description: "Cria prompts claros para tarefas técnicas no Codex"
+  display_name: "Criação de Prompts para Codex"
+  short_description: "Escreva prompts com objetivos e critérios de validação"

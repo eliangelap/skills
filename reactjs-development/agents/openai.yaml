@@ -1,4 +1,4 @@
 interface:
-  display_name: "Desenvolvimento ReactJS"
-  short_description: "Desenvolva frontends React em camadas"
+  display_name: "Desenvolvimento React"
+  short_description: "Crie e teste interfaces com React, Vite e Ant Design"
   default_prompt: "Use $reactjs-development para implementar esta demanda no frontend."

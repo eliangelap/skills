@@ -1,0 +1,3 @@
+interface:
+  display_name: "ORM Uniface em TypeScript"
+  short_description: "Mapeie entidades e implemente consultas e transações"

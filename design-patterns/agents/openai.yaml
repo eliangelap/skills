@@ -1,0 +1,3 @@
+interface:
+  display_name: "Padrões de Projeto"
+  short_description: "Compare padrões e avalie quando aplicá-los ao código"

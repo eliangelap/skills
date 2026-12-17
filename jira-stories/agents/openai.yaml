@@ -1,4 +1,4 @@
 interface:
-  display_name: "Épicos e histórias Jira"
-  short_description: "Crie épicos e histórias Jira claros e testáveis"
+  display_name: "Épicos e Histórias no Jira"
+  short_description: "Defina histórias de usuário e critérios de aceitação"
   default_prompt: "Use $jira-stories para criar um épico ou uma história Funcional para o produto informado."

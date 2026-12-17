@@ -1,3 +1,3 @@
 interface:
-  display_name: "Testes para APIs NestJS"
-  short_description: "Crie e amplie testes para projetos NestJS em camadas"
+  display_name: "Testes Unitários em NestJS"
+  short_description: "Teste serviços e repositórios com NestJS e TypeORM"

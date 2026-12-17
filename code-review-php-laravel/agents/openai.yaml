@@ -1,4 +1,4 @@
 interface:
-  display_name: "Code Review PHP/Laravel"
-  short_description: "Review de APIs PHP e Laravel"
+  display_name: "Revisão de APIs PHP e Laravel"
+  short_description: "Revise APIs PHP e consultas com Eloquent e Oracle"
   default_prompt: "Use $code-review-php-laravel para revisar este diff de API PHP/Laravel."

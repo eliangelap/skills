@@ -1,4 +1,4 @@
 interface:
-  display_name: "Formal Address"
-  short_description: "Aplica tratamento formal por identidade"
+  display_name: "Tratamento Formal"
+  short_description: "Adapte a comunicação à forma de tratamento solicitada"
   default_prompt: "Use $formal-address para ajustar a comunicação conforme a identidade da usuária."

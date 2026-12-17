@@ -1,4 +1,4 @@
 interface:
-  display_name: "Windows Batch Specialist"
-  short_description: "Automação avançada com cmd.exe"
+  display_name: "Scripts Batch para Windows"
+  short_description: "Crie e depure automações em arquivos .bat e .cmd"
   default_prompt: "Use $batch-files to create a robust Windows automation script."

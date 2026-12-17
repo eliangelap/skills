@@ -1,4 +1,4 @@
 interface:
-  display_name: "GitLab MR Thread Replies"
-  short_description: "Responder discussões de code review no GitLab"
+  display_name: "Respostas a Revisões no GitLab"
+  short_description: "Analise e responda a discussões pendentes em MRs"
   default_prompt: "Responda as threads de code review deste Merge Request usando glab."

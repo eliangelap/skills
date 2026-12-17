@@ -1,4 +1,4 @@
 interface:
-  display_name: "Code Review Node.js"
-  short_description: "Review de APIs Node.js"
+  display_name: "Revisão de APIs Node.js"
+  short_description: "Revise APIs NestJS e consultas com TypeORM e Oracle"
   default_prompt: "Use $code-review-nodejs para revisar este diff de API Node.js."

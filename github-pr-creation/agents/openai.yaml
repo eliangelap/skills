@@ -1,0 +1,3 @@
+interface:
+  display_name: "Pull Requests no GitHub"
+  short_description: "Crie pull requests com título e descrição em português"

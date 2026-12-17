@@ -1,4 +1,4 @@
 interface:
-  display_name: "Criação de MR GitLab"
-  short_description: "Criar Merge Requests detalhados no GitLab"
+  display_name: "Merge Requests no GitLab"
+  short_description: "Crie merge requests com título e descrição em português"
   default_prompt: "Use $gitlab-mr-creation para criar este Merge Request no GitLab."
