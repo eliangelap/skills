@@ -30,7 +30,14 @@
   ],
   "interface": {
     "displayName": "Development Skills",
-    "shortDescription": "Software engineering and development workflows",
-    "category": "Development"
+    "shortDescription": "Desenvolvimento de software",
+    "longDescription": "Planeje e implemente aplicações, revise código, escreva testes e otimize consultas SQL. O plugin também ajuda a analisar dados, documentar decisões de arquitetura e preparar histórias, commits e revisões de alterações.",
+    "developerName": "eliangelap",
+    "category": "Developer Tools",
+    "logo": "./assets/plugin.svg",
+    "composerIcon": "./assets/plugin.svg"
+  },
+  "author": {
+    "name": "eliangelap"
   }
 }

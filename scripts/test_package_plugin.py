@@ -15,7 +15,17 @@ class PackageTest(unittest.TestCase):
         self.output = self.root / "dist/plugin.zip"
         self.manifest = self.root / MANIFEST
         self.manifest.parent.mkdir()
-        self.original = json.dumps({"name": PLUGIN, "skills": ["./old/"]})
+        self.original = json.dumps({
+            "name": PLUGIN, "skills": ["./old/"], "description": "Test plugin",
+            "author": {"name": "Test"},
+            "interface": {
+                "displayName": "Test", "shortDescription": "Short", "longDescription": "Long",
+                "developerName": "Test", "category": "Developer Tools",
+                "logo": "./assets/plugin.svg", "composerIcon": "./assets/plugin.svg",
+            },
+        })
+        (self.root / "assets").mkdir()
+        (self.root / "assets/plugin.svg").write_text('<svg width="128" height="128"/>')
         self.manifest.write_text(self.original)
         self.skill = self.root / "new"
         self.skill.mkdir()
@@ -32,11 +42,39 @@ class PackageTest(unittest.TestCase):
         self.assertEqual(self.manifest.read_text(), self.original)
         with ZipFile(self.output) as archive:
             self.assertEqual(set(archive.namelist()), {
-                MANIFEST, "skills/new/SKILL.md", "skills/new/references/example.md"
+                MANIFEST, "assets/plugin.svg", "skills/new/SKILL.md", "skills/new/references/example.md"
             })
             manifest = json.loads(archive.read(MANIFEST))
             self.assertEqual(manifest["skills"], "./skills/")
             self.assertEqual(manifest["version"], "1.0.7")
+
+    def test_web_metadata(self):
+        for field in ("longDescription", "developerName", "displayName", "shortDescription"):
+            for value in (None, "   "):
+                data = json.loads(self.original)
+                if value is None:
+                    del data["interface"][field]
+                else:
+                    data["interface"][field] = value
+                self.manifest.write_text(json.dumps(data))
+                with self.subTest(field=field, value=value), self.assertRaisesRegex(ValueError, field):
+                    self.package()
+
+    def test_author_and_category(self):
+        data = json.loads(self.original)
+        data["interface"]["category"] = "Development"
+        self.manifest.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "category"):
+            self.package()
+        del data["author"]
+        self.manifest.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "author.name"):
+            self.package()
+
+    def test_missing_plugin_icon(self):
+        (self.root / "assets/plugin.svg").unlink()
+        with self.assertRaisesRegex(ValueError, "icon"):
+            self.package()
 
     def test_invalid_skill(self):
         for text in ("missing", "---\nname: other\ndescription: Test\n---\nBody",

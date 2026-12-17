@@ -11,6 +11,32 @@ MANIFEST = ".codex-plugin/plugin.json"
 PLUGIN = "eliangelap-skills"
 
 
+def validate_manifest(manifest):
+    limits = {
+        "description": 1024, "author.name": 120, "interface.displayName": 80,
+        "interface.shortDescription": 240, "interface.longDescription": 4000,
+        "interface.developerName": 120,
+    }
+    for key, limit in limits.items():
+        value = manifest
+        for field in key.split("."):
+            value = value.get(field) if isinstance(value, dict) else None
+        if not isinstance(value, str) or not value.strip() or len(value) > limit:
+            raise ValueError(f"{MANIFEST}: invalid {key}")
+    ui = manifest["interface"]
+    if len(ui["shortDescription"].splitlines()) != 1:
+        raise ValueError("interface.shortDescription must fit on one line")
+    if ui.get("category") not in {
+        "Productivity", "Creativity", "Developer Tools", "Business & Operations",
+        "Data & Analytics", "Communication", "Education & Research", "Security",
+        "Finance", "Healthcare", "Travel", "Entertainment", "Other",
+    }:
+        raise ValueError("Invalid interface.category")
+    for key in ("logo", "composerIcon"):
+        if ui.get(key) != "./assets/plugin.svg":
+            raise ValueError(f"Expected bundled icon for interface.{key}")
+
+
 def validate_skill(folder):
     source = folder / "SKILL.md"
     text = source.read_text(encoding="utf-8")
@@ -43,7 +69,11 @@ def build(root, output, version):
                      and not p.is_symlink() and (p / "SKILL.md").is_file())
     if not folders:
         raise ValueError("No skills found")
-    files = {}
+    validate_manifest(manifest)
+    icon = root / "assets/plugin.svg"
+    if icon.parent.is_symlink() or icon.is_symlink() or not icon.is_file():
+        raise ValueError("Missing or unsafe plugin icon")
+    files = {"assets/plugin.svg": icon}
     for folder in folders:
         for path in sorted(folder.rglob("*")):
             if path.is_symlink() or path.name.startswith(".") or path.suffix.lower() in {
@@ -74,7 +104,7 @@ def build(root, output, version):
             raise ValueError("Archive exceeds upload limits")
         if sum(item.file_size for item in archive.infolist()) > 512 * 1024**2:
             raise ValueError("Extracted archive exceeds upload limit")
-    print(f"{output.name} {version}: {len(folders)} skills, {len(files)} skill files")
+    print(f"{output.name} {version}: {len(folders)} skills, {len(files)} files plus manifest")
 
 
 if __name__ == "__main__":
