@@ -10,6 +10,49 @@ Cada skill fica em um diretório na raiz do repositório e possui um arquivo `SK
 
 Exemplos: `nodejs-development/`, `reactjs-development/`, `code-review-nodejs/`, `code-review-reactjs/`, `design-patterns/`, `frontend-design/` e `codex-prompt-architect/`.
 
+## Instalar e atualizar o plugin no Codex via HTTPS
+
+Use o Git e uma versão do Codex CLI que ofereça `codex plugin add`. A instalação por HTTPS
+dispensa chaves SSH e a clonagem manual do repositório. Se o repositório exigir autenticação,
+configure o acesso HTTPS do GitHub no gerenciador de credenciais do Git.
+
+### Primeira instalação
+
+Cadastre o marketplace na branch `develop` e instale o plugin **Development Skills**:
+
+```bash
+codex plugin marketplace add https://github.com/eliangelap/skills.git --ref develop
+codex plugin add eliangelap-skills@eliangelap-marketplace
+```
+
+Abra uma nova sessão do Codex para usar as skills. Quem instala o plugin pelo marketplace
+pode pular a seção de sincronização local para evitar habilidades duplicadas.
+
+### Atualizar e verificar
+
+Depois que a publicação no GitHub terminar, atualize o catálogo e confira a versão disponível:
+
+```bash
+codex plugin marketplace upgrade eliangelap-marketplace
+codex plugin list --marketplace eliangelap-marketplace
+```
+
+Compare a versão instalada em **Plugins → Development Skills → Informações** com a
+[última versão publicada](https://github.com/eliangelap/skills/releases/latest).
+Se a instalação ainda estiver na versão anterior, execute novamente
+`codex plugin add eliangelap-skills@eliangelap-marketplace` e abra uma nova sessão.
+A cópia importada por ZIP no ChatGPT Web é atualizada separadamente.
+
+### Migrar um cadastro SSH para HTTPS
+
+Se você já cadastrou o marketplace via SSH, confirme o nome com
+`codex plugin marketplace list`. Para trocar a origem, remova o cadastro antigo uma única vez
+e repita os dois comandos de **Primeira instalação**.
+
+```bash
+codex plugin marketplace remove eliangelap-marketplace
+```
+
 ## Instalar ou atualizar no ChatGPT Web
 
 [Baixar eliangelap-skills.zip](https://github.com/eliangelap/skills/releases/latest/download/eliangelap-skills.zip)
@@ -47,11 +90,17 @@ python -m unittest discover -s scripts -p 'test_package_plugin.py' -v
 python scripts/package_plugin.py dist/eliangelap-skills.zip
 ```
 
-## Sincronizar as skills com o Codex local
+## Sincronizar as skills com o Codex local (opcional)
 
-O [script de sincronização](scripts/sync_codex_skills.sh) baixa a branch `develop` por SSH e copia cada skill completa para `~/.agents/skills/`. Remove arquivos obsoletos apenas dentro das skills gerenciadas e preserva outras skills locais.
+O [script de sincronização](scripts/sync_codex_skills.sh) usa SSH por padrão para baixar a branch `develop` e copia cada skill completa para `~/.agents/skills/`. Remove arquivos obsoletos apenas dentro das skills gerenciadas e preserva outras skills locais.
 
-**Pré-requisitos:** Git, rsync e Bash (Linux ou macOS), acesso SSH ao GitHub. Python 3 é necessário apenas para os testes.
+**Pré-requisitos:** Git, rsync e Bash (Linux ou macOS), acesso ao repositório. Python 3 é necessário apenas para os testes.
+
+Para usar HTTPS nos exemplos desta seção, defina a origem no mesmo terminal antes de executar o script:
+
+```bash
+export SKILLS_REPO_URL=https://github.com/eliangelap/skills.git
+```
 
 ### Fluxo seguro recomendado
 
@@ -138,13 +187,7 @@ python3 scripts/sync_skills.py --check
 
 Uma GitHub Action registra automaticamente no manifesto os diretórios de skills criados, removidos ou renomeados em pushes para `develop`, conforme a configuração existente. Veja [MARKETPLACE.md](MARKETPLACE.md) para detalhes e permissões necessárias.
 
-Para adicionar e atualizar o marketplace no Codex CLI:
-
-```bash
-codex plugin marketplace add git@github.com:eliangelap/skills.git --ref develop
-codex plugin marketplace list
-codex plugin marketplace upgrade eliangelap-marketplace
-```
+Para instalar ou atualizar o plugin, siga as [instruções via HTTPS](#instalar-e-atualizar-o-plugin-no-codex-via-https).
 
 A atualização do marketplace e a sincronização das pastas locais são operações distintas. Registrar o marketplace **não significa** copiar automaticamente as skills para `~/.agents/skills/`. Evite instalar simultaneamente as mesmas skills pelos dois métodos caso isso cause duplicidade na descoberta.
 
