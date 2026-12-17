@@ -10,6 +10,35 @@ Cada skill fica em um diretório na raiz do repositório e possui um arquivo `SK
 
 Exemplos: `nodejs-development/`, `reactjs-development/`, `code-review-nodejs/`, `code-review-reactjs/`, `design-patterns/`, `frontend-design/` e `codex-prompt-architect/`.
 
+## Instalar ou atualizar no ChatGPT Web
+
+[Baixar eliangelap-skills.zip](https://github.com/eliangelap/skills/releases/latest/download/eliangelap-skills.zip)
+ou consultar as [versões publicadas](https://github.com/eliangelap/skills/releases).
+
+Em **Plugins → Adicionar → Enviar arquivo compactado do plugin**, selecione o ZIP baixado.
+Para atualizar uma cópia já importada, abra os detalhes do plugin e use **Enviar nova versão**
+quando disponível. O upload no ChatGPT é manual. O ZIP de código-fonte gerado pelo GitHub
+tem outra estrutura.
+
+A cada push em `develop`, o workflow [Publish ChatGPT plugin](.github/workflows/publish-plugin.yml)
+valida as skills, gera uma versão `1.0.<número da execução>` e publica uma GitHub Release.
+Também é possível executá-lo manualmente em **Actions**, selecionando `develop`.
+O job de publicação baixa o arquivo da release e compara os bytes com o pacote gerado.
+
+O empacotador descobre pastas de skills na raiz pelo arquivo `SKILL.md`, independentemente
+da ordem de execução do sincronizador do marketplace. O ZIP contém `.codex-plugin/plugin.json`
+e as skills em `skills/<nome>/`, com seus arquivos auxiliares. Revise todo o conteúdo dessas
+pastas antes do push. A validação bloqueia links simbólicos, arquivos ocultos e algumas
+extensões de chaves, mas não detecta todos os dados sensíveis.
+
+Para testar localmente, em um ambiente virtual Python 3.12:
+
+```bash
+python -m pip install PyYAML==6.0.3
+python -m unittest discover -s scripts -p 'test_package_plugin.py' -v
+python scripts/package_plugin.py dist/eliangelap-skills.zip 1.0.0
+```
+
 ## Sincronizar as skills com o Codex local
 
 O [script de sincronização](scripts/sync_codex_skills.sh) baixa a branch `develop` por SSH e copia cada skill completa para `~/.agents/skills/`. Remove arquivos obsoletos apenas dentro das skills gerenciadas e preserva outras skills locais.
