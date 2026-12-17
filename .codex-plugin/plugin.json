@@ -35,7 +35,19 @@
     "developerName": "eliangelap",
     "category": "Developer Tools",
     "logo": "./assets/plugin.svg",
-    "composerIcon": "./assets/plugin.svg"
+    "composerIcon": "./assets/plugin.svg",
+    "capabilities": [
+      "Planejar funcionalidades e estimar esforço",
+      "Desenvolver APIs e interfaces web",
+      "Revisar código e arquitetura",
+      "Criar testes unitários",
+      "Analisar dados e otimizar consultas Oracle",
+      "Preparar histórias, commits e solicitações de revisão"
+    ],
+    "defaultPrompt": [
+      "Revise as alterações deste projeto e identifique riscos de regressão.",
+      "Analise o plano de execução desta consulta Oracle."
+    ]
   },
   "author": {
     "name": "eliangelap"

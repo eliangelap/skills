@@ -21,6 +21,7 @@ class PackageTest(unittest.TestCase):
             "interface": {
                 "displayName": "Test", "shortDescription": "Short", "longDescription": "Long",
                 "developerName": "Test", "category": "Developer Tools",
+                "capabilities": ["Review code"],
                 "logo": "./assets/plugin.svg", "composerIcon": "./assets/plugin.svg",
             },
         })
@@ -45,6 +46,7 @@ class PackageTest(unittest.TestCase):
                 MANIFEST, "assets/plugin.svg", "skills/new/SKILL.md", "skills/new/references/example.md"
             })
             manifest = json.loads(archive.read(MANIFEST))
+            self.assertEqual(manifest["interface"]["capabilities"], ["Review code"])
             self.assertEqual(manifest["skills"], "./skills/")
             self.assertEqual(manifest["version"], "1.0.7")
 
@@ -59,6 +61,23 @@ class PackageTest(unittest.TestCase):
                 self.manifest.write_text(json.dumps(data))
                 with self.subTest(field=field, value=value), self.assertRaisesRegex(ValueError, field):
                     self.package()
+
+    def test_rejects_missing_or_invalid_capabilities(self):
+        for value in (None, "Review", [], [42], ["  "], ["x" * 121], ["x"] * 21):
+            data = json.loads(self.original)
+            if value is None:
+                del data["interface"]["capabilities"]
+            else:
+                data["interface"]["capabilities"] = value
+            self.manifest.write_text(json.dumps(data))
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "interface.capabilities"):
+                self.package()
+
+    def test_accepts_capability_limits(self):
+        data = json.loads(self.original)
+        data["interface"]["capabilities"] = [str(i).zfill(120) for i in range(20)]
+        self.manifest.write_text(json.dumps(data))
+        self.package()
 
     def test_author_and_category(self):
         data = json.loads(self.original)

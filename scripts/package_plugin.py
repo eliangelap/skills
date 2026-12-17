@@ -24,6 +24,12 @@ def validate_manifest(manifest):
         if not isinstance(value, str) or not value.strip() or len(value) > limit:
             raise ValueError(f"{MANIFEST}: invalid {key}")
     ui = manifest["interface"]
+    capabilities = ui.get("capabilities")
+    if not isinstance(capabilities, list) or not 1 <= len(capabilities) <= 20:
+        raise ValueError("interface.capabilities must contain 1 to 20 strings")
+    for index, item in enumerate(capabilities):
+        if not isinstance(item, str) or not item.strip() or len(item) > 120 or not item.isprintable():
+            raise ValueError(f"Invalid interface.capabilities[{index}]")
     if len(ui["shortDescription"].splitlines()) != 1:
         raise ValueError("interface.shortDescription must fit on one line")
     if ui.get("category") not in {
@@ -98,6 +104,7 @@ def build(root, output, version):
             entry.date_time = (1980, 1, 1, 0, 0, 0)
             archive.writestr(entry, path.read_bytes(), compress_type=ZIP_DEFLATED)
     with ZipFile(output) as archive:
+        validate_manifest(json.loads(archive.read(MANIFEST)))
         if archive.testzip() or set(archive.namelist()) != set(files) | {MANIFEST}:
             raise ValueError("Archive integrity check failed")
         if len(archive.infolist()) > 5000 or output.stat().st_size > 100_000_000:
