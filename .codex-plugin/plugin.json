@@ -47,9 +47,12 @@
     "defaultPrompt": [
       "Revise as alterações deste projeto e identifique riscos de regressão.",
       "Analise o plano de execução desta consulta Oracle."
-    ]
+    ],
+    "websiteURL": "https://eliangela.dev.br"
   },
   "author": {
-    "name": "eliangelap"
-  }
+    "name": "eliangelap",
+    "url": "https://eliangela.dev.br"
+  },
+  "homepage": "https://eliangela.dev.br"
 }
